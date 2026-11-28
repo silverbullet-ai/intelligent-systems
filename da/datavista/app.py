@@ -14,3 +14,6 @@ st.write("From Raw Data to Clear Insights.")
 st.success("Application initialized successfully!")
 
 st.info("Data ingestion module is coming soon.")
+
+st.divider()
+st.caption("DATAVISTA • From Raw Data to Clear Insights.")
