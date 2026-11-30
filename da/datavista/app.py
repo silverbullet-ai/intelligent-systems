@@ -17,3 +17,11 @@ st.info("Data ingestion module is coming soon.")
 
 st.divider()
 st.caption("DATAVISTA • From Raw Data to Clear Insights.")
+
+st.markdown(
+    "### Welcome to DATAVISTA 📊"
+)
+st.write(
+    "Your workspace for exploring data, "
+    "discovering patterns, and uncovering insights."
+)
