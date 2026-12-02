@@ -25,3 +25,11 @@ st.write(
     "Your workspace for exploring data, "
     "discovering patterns, and uncovering insights."
 )
+st.subheader("Coming Soon")
+
+st.markdown("""
+- 📂 Data Upload & Preview
+- 📊 Interactive Visualizations
+- 🔍 Automated Exploratory Data Analysis
+- 📈 Advanced Statistical Analysis
+""")
