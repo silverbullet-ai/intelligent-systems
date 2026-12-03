@@ -33,3 +33,13 @@ st.markdown("""
 - 🔍 Automated Exploratory Data Analysis
 - 📈 Advanced Statistical Analysis
 """)
+
+st.subheader("Explore Your Data. Discover Insights.")
+
+st.write(
+    """
+    DATAVISTA is a Data Analytics & Exploration Workbench
+    designed to help you inspect datasets, perform statistical
+    analysis, visualize patterns, and generate meaningful insights.
+    """
+)
