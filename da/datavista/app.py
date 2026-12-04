@@ -43,3 +43,19 @@ st.write(
     analysis, visualize patterns, and generate meaningful insights.
     """
 )
+
+st.subheader("What You Can Do with DATAVISTA")
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    st.markdown("### 📂 Data Exploration")
+    st.write("Upload, inspect, and understand your datasets.")
+
+with col2:
+    st.markdown("### 📊 Data Visualization")
+    st.write("Discover patterns through interactive charts.")
+
+with col3:
+    st.markdown("### 🔍 Automated EDA")
+    st.write("Explore statistics and identify data quality issues.")
