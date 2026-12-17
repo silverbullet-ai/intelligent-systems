@@ -1,9 +1,9 @@
 import streamlit as st
+import base64
 
-
-# =========================================================
+# =============================================
 # PAGE CONFIGURATION
-# =========================================================
+# =============================================
 
 st.set_page_config(
     page_title="DATAVISTA",
@@ -13,92 +13,76 @@ st.set_page_config(
 )
 
 
-# =========================================================
+# =============================================
 # CUSTOM APPLICATION STYLING
-# =========================================================
-
+# =============================================
 
 def apply_custom_style():
 
-    st.markdown("""
+    st.markdown(
+        """
         <style>
 
-        /* =====================================
-           GLOBAL APPLICATION
-        ===================================== */
+        /* STREAMLIT HEADER AND TOOLBAR */
+
+        header[data-testid="stHeader"] {
+            background: transparent !important;
+        }
+
+        [data-testid="stToolbar"] {
+            visibility: visible !important;
+        }
+
+        /* APPLICATION BACKGROUND */
 
         .stApp {
             background:
                 radial-gradient(
-                    circle at 50% 0%,
-                    rgba(0, 240, 255, 0.07),
-                    transparent 40%
+                    circle at top right,
+                    #0B1733 0%,
+                    transparent 45%
                 ),
                 linear-gradient(
                     135deg,
-                    #050B1C 0%,
-                    #0B1733 55%,
-                    #080F25 100%
+                    #050B1C,
+                    #0B1733
                 );
 
             color: #DCEBFF;
         }
 
+        /* MAIN CONTENT AREA */
+
         .block-container {
+            max-width: 1250px;
             padding-top: 2rem;
             padding-bottom: 3rem;
-            max-width: 1250px;
         }
 
-
-        /* =====================================
-           TYPOGRAPHY
-        ===================================== */
-
-        h1, h2, h3, h4 {
-            color: #EAF6FF !important;
-            font-weight: 600 !important;
-        }
-
-        h2, h3 {
-            text-shadow:
-                0 0 12px rgba(0, 240, 255, 0.08);
-        }
-
-        p, li {
-            color: #B8C9E5;
-        }
-
-
-        /* =====================================
-           SIDEBAR
-        ===================================== */
+        /* SIDEBAR */
 
         [data-testid="stSidebar"] {
-            background: #050B1C;
-            border-right: 1px solid
-                rgba(0, 240, 255, 0.22);
-        }
-
-        [data-testid="stSidebar"] p {
-            color: #AFC5E5;
-        }
-
-        [data-testid="stSidebar"] [aria-current="page"] {
             background: linear-gradient(
-                90deg,
-                rgba(0, 240, 255, 0.20),
-                rgba(22, 139, 255, 0.08)
+                180deg,
+                #0B1733,
+                #050B1C
             );
 
-            border-left: 3px solid #00F0FF;
-            border-radius: 6px;
+            border-right: 1px solid #168BFF;
         }
 
+        [data-testid="stSidebar"] * {
+            color: #DCEBFF;
+        }
 
-        /* =====================================
-           DIVIDERS
-        ===================================== */
+        /* HEADINGS */
+
+        h1, h2, h3, h4 {
+            color: #DCEBFF;
+            font-weight: 600;
+        }
+
+        /* DIVIDERS */
 
         hr {
             border: none;
@@ -107,222 +91,211 @@ def apply_custom_style():
             background: linear-gradient(
                 90deg,
                 transparent,
-                rgba(0, 240, 255, 0.65),
-                rgba(168, 85, 247, 0.45),
+                #00F0FF,
+                #168BFF,
+                #A855F7,
                 transparent
             );
-
-            margin-top: 28px;
-            margin-bottom: 28px;
         }
 
-
-        /* =====================================
-           FEATURE CARDS
-        ===================================== */
+        /* FEATURE CARDS */
 
         .feature-card {
             background: linear-gradient(
                 145deg,
-                rgba(15, 34, 68, 0.92),
-                rgba(7, 17, 39, 0.96)
+                #0B1733,
+                #101D3D
             );
 
-            border: 1px solid
-                rgba(0, 240, 255, 0.24);
+            border: 1px solid #168BFF;
+            border-top: 3px solid #00F0FF;
+            border-radius: 12px;
 
-            border-radius: 14px;
-
-            padding: 24px 20px;
-
+            padding: 22px;
             height: 220px;
             box-sizing: border-box;
-
-            display: flex;
-            flex-direction: column;
-
-            position: relative;
-            overflow: hidden;
 
             transition: all 0.3s ease;
         }
 
-        .feature-card::before {
-            content: "";
-            position: absolute;
+        .feature-card:hover {
+            border-color: #00F0FF;
+            box-shadow: 0 0 18px #00F0FF44;
+            transform: translateY(-4px);
+        }
 
-            top: 0;
-            left: 0;
+        /* BUTTONS */
 
-            width: 100%;
-            height: 2px;
+        .stButton > button {
+            background: linear-gradient(
+                90deg,
+                #168BFF,
+                #00F0FF
+            );
+
+            color: #050B1C;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+
+            transition: all 0.3s ease;
+        }
+
+        .stButton > button:hover {
+            box-shadow: 0 0 15px #00F0FF88;
+            border: none;
+        }
+
+        /* INPUT FIELDS */
+
+        .stTextInput input,
+        .stNumberInput input,
+        .stSelectbox div,
+        .stMultiSelect div {
+            background-color: #0B1733;
+            color: #DCEBFF;
+            border-color: #168BFF;
+        }
+
+        /* DATAFRAMES */
+
+        [data-testid="stDataFrame"] {
+            border: 1px solid #168BFF;
+            border-radius: 8px;
+        }
+
+        /* ALERTS AND INFO BOXES */
+
+        [data-testid="stAlert"] {
+            background-color: #0B1733;
+            border: 1px solid #168BFF;
+            border-radius: 8px;
+        }
+
+        /* DATAVISTA FOOTER */
+
+        .datavista-footer {
+            text-align: center;
+            padding: 30px 15px 15px;
+            margin-top: 65px;
+            color: #8FA8CC;
+        }
+
+        .datavista-footer hr {
+            border: none;
+            height: 1px;
 
             background: linear-gradient(
                 90deg,
                 transparent,
                 #00F0FF,
                 #168BFF,
+                #A855F7,
                 transparent
             );
 
-            opacity: 0.7;
+            margin-bottom: 30px;
         }
 
-        .feature-card:hover {
-            transform: translateY(-5px);
-
-            border-color: #00F0FF;
-
-            box-shadow:
-                0 0 12px rgba(0, 240, 255, 0.12),
-                0 0 30px rgba(0, 240, 255, 0.08);
-        }
-
-        .feature-card h4 {
-            color: #00F0FF !important;
-            margin-bottom: 14px;
-
-            text-shadow:
-                0 0 12px rgba(0, 240, 255, 0.25);
-        }
-
-        .feature-card p {
-            color: #B8C9E5;
+        .footer-title {
+            color: #DCEBFF;
             font-size: 14px;
-            line-height: 1.7;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
         }
 
-
-        /* =====================================
-           BUTTONS
-        ===================================== */
-
-        .stButton > button {
-            background: linear-gradient(
-                100deg,
-                #087FAE,
-                #0874D1
-            );
-
-            color: #FFFFFF;
-            border: 1px solid #00F0FF;
-            border-radius: 8px;
-
-            transition: all 0.3s ease;
-        }
-
-        .stButton > button:hover {
-            background: linear-gradient(
-                100deg,
-                #00AFCB,
-                #168BFF
-            );
-
-            border-color: #00F0FF;
-
-            box-shadow:
-                0 0 14px rgba(0, 240, 255, 0.35);
-        }
-
-
-        /* =====================================
-           INPUT FIELDS
-        ===================================== */
-
-        [data-baseweb="input"],
-        [data-baseweb="select"] {
-            background-color: #0B1733;
-            border-color: rgba(0, 240, 255, 0.25);
-        }
-
-
-        /* =====================================
-           ALERTS
-        ===================================== */
-
-        [data-testid="stAlert"] {
-            background: rgba(0, 240, 255, 0.06);
-
-            border: 1px solid
-                rgba(0, 240, 255, 0.25);
-
-            border-radius: 10px;
-        }
-
-
-        /* =====================================
-           DATAFRAMES
-        ===================================== */
-
-        [data-testid="stDataFrame"] {
-            border: 1px solid
-                rgba(0, 240, 255, 0.20);
-
-            border-radius: 10px;
-            overflow: hidden;
-        }
-
-
-        /* =====================================
-           FOOTER
-        ===================================== */
-
-        .datavista-footer {
-            text-align: center;
-
-            color: #7186AB;
+        .footer-tagline {
             font-size: 13px;
+            color: #8FA8CC;
+            margin-bottom: 25px;
+        }
 
-            letter-spacing: 1px;
+        .footer-credit {
+            font-size: 13px;
+            color: #8FA8CC;
+            margin-bottom: 8px;
+        }
 
-            padding-top: 16px;
+        .footer-copyright {
+            font-size: 12px;
+            color: #7186A8;
+            margin-bottom: 25px;
+        }
+
+        .footer-description {
+            font-size: 13px;
+            color: #8FA8CC;
+        }
+
+        /* HIDE DEFAULT STREAMLIT FOOTER */
+
+        footer {
+            visibility: hidden;
         }
 
         </style>
-    """, unsafe_allow_html=True)
+        """,
+        unsafe_allow_html=True
+    )
 
 
-# =========================================================
-# HOME PAGE
-# =========================================================
+# =============================================
+# DATAVISTA FOOTER
+# =============================================
 
-def home_page():
-
-  
-
-    # -----------------------------------------
-    # Hero Section
-    # -----------------------------------------
-
-    col1, col2, col3 = st.columns(3)
-
-    with col2:
-        st.image(
-            "assets/datavista_logo.png",
-            width=400
-        )
+def render_footer():
 
     st.markdown(
         """
-        <div style="text-align: center;">
-        <p style="color: #00D9F5;
-                  font-size: 17px;
-                  letter-spacing: 2px;
-                  font-weight: 500;">
-            FROM RAW DATA TO CLEAR INSIGHTS.
-        </p><p style="color: #91A7CA;
-                       font-size: 13px;
-                       letter-spacing: 2px;">
-            DATA ANALYTICS &amp; EXPLORATION WORKBENCH
-        </p>
+        <div class="datavista-footer">
+        <hr>
+        <div class="footer-title">DATAVISTA</div>
+        <div class="footer-tagline">From Raw Data to Clear Insights.</div>
+        <div class="footer-credit">Built by Aahish Aayan (Silver Bullet)</div>
+        <div class="footer-copyright">© 2026 · DATAVISTA · All rights reserved</div>
+        <div class="footer-description">Built with Python, curiosity, and a passion for data.</div>
         </div>
         """,
         unsafe_allow_html=True
     )
 
+
+# =============================================
+# PAGE 1: HOME
+# =============================================
+
+def home_page():
+
+    # HERO SECTION
+
+    st.markdown(
+        """
+        <style>
+        /* Centre the image within its Streamlit column */
+        div[data-testid="stHorizontalBlock"] 
+        div[data-testid="column"]:nth-child(2) 
+        div[data-testid="stImage"] {
+            display: flex;
+            justify-content: center;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
+
+    left, center, right = st.columns([1, 2, 1])
+
+    with center:
+        st.image(
+            "assets/datavista_logo.png",
+            width=400
+        )
+
     st.divider()
 
-    # Welcome Section
+    # WELCOME SECTION
+
     st.markdown("### Welcome to DATAVISTA")
 
     st.write(
@@ -332,7 +305,8 @@ def home_page():
         """
     )
 
-    # About DATAVISTA
+    # ABOUT SECTION
+
     st.markdown("### Explore Your Data. Discover Insights.")
 
     st.write(
@@ -345,7 +319,8 @@ def home_page():
 
     st.divider()
 
-    # Features Section
+    # FEATURES SECTION
+
     st.markdown("### What You Can Do with DATAVISTA")
 
     col1, col2, col3 = st.columns(3)
@@ -354,12 +329,8 @@ def home_page():
         st.markdown(
             """
             <div class="feature-card">
-                <h4>📂 Data Exploration</h4>
-                <p>
-                    Upload, inspect, and understand your datasets.
-                    Examine columns, missing values, duplicates,
-                    and data quality.
-                </p>
+            <h4>📂 Data Exploration</h4>
+            <p>Upload, inspect, and understand your datasets.</p>
             </div>
             """,
             unsafe_allow_html=True
@@ -369,11 +340,8 @@ def home_page():
         st.markdown(
             """
             <div class="feature-card">
-                <h4>📊 Data Visualization</h4>
-                <p>
-                    Discover patterns and relationships through
-                    interactive charts and visual representations.
-                </p>
+            <h4>📊 Data Visualization</h4>
+            <p>Discover patterns through interactive charts.</p>
             </div>
             """,
             unsafe_allow_html=True
@@ -383,11 +351,8 @@ def home_page():
         st.markdown(
             """
             <div class="feature-card">
-                <h4>🔍 Automated EDA</h4>
-                <p>
-                    Explore descriptive statistics, distributions,
-                    categorical summaries, and automated insights.
-                </p>
+            <h4>🔍 Automated EDA</h4>
+            <p>Explore statistics and identify data quality issues.</p>
             </div>
             """,
             unsafe_allow_html=True
@@ -395,28 +360,20 @@ def home_page():
 
     st.divider()
 
-    # Workspace Section
+    # WORKSPACE SECTION
+
     st.markdown("### Your Analytical Workspace")
 
     st.info(
         "Select a section from the sidebar to start exploring."
     )
 
-    # Footer
-    st.markdown(
-        """
-        <div class="datavista-footer">
-            DATAVISTA &nbsp; | &nbsp;
-            From Raw Data to Clear Insights.
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
+    render_footer()
 
 
-# =========================================================
-# DATA EXPLORER PAGE
-# =========================================================
+# =============================================
+# PAGE 2: DATA EXPLORER
+# =============================================
 
 def data_explorer_page():
 
@@ -427,160 +384,190 @@ def data_explorer_page():
     )
 
     st.info(
-        "Data ingestion functionality will be integrated here."
+        "Data Explorer functionality will be integrated "
+        "with the Data Ingestion module."
     )
 
+    render_footer()
 
-# =========================================================
-# DATA ANALYSIS PAGE
-# =========================================================
+
+# =============================================
+# PAGE 3: DATA ANALYSIS
+# =============================================
 
 def data_analysis_page():
 
-    st.title("🧮 Data Analysis")
+    st.title("📊 Data Analysis")
 
     st.write(
         "Perform statistical calculations and analyze your data."
     )
 
     st.info(
-        "Statistical analysis functionality will be integrated here."
+        "Data Analysis functionality will be integrated "
+        "with the Data Analysis module."
     )
 
+    render_footer()
 
-# =========================================================
-# VISUALIZATIONS PAGE
-# =========================================================
+
+# =============================================
+# PAGE 4: VISUALIZATIONS
+# =============================================
 
 def visualizations_page():
 
-    st.title("📊 Visualizations")
+    st.title("📈 Data Visualizations")
 
     st.write(
-        "Create interactive visualizations to discover patterns."
+        "Create interactive visualizations to understand "
+        "patterns and trends in your data."
     )
 
     st.info(
-        "Interactive visualization functionality will be integrated here."
+        "Visualization functionality will be integrated "
+        "with the Data Visualization module."
     )
 
+    render_footer()
 
-# =========================================================
-# ADVANCED ANALYSIS PAGE
-# =========================================================
+
+# =============================================
+# PAGE 5: ADVANCED ANALYSIS
+# =============================================
 
 def advanced_analysis_page():
 
-    st.title("📈 Advanced Analysis")
+    st.title("🔬 Advanced Analysis")
 
     st.write(
-        "Explore advanced statistical techniques and relationships."
+        "Explore advanced statistical techniques "
+        "and relationships within your dataset."
     )
 
     st.info(
-        "Advanced statistical analysis will be integrated here."
+        "Advanced Analysis functionality will be integrated "
+        "with the Advanced Analysis module."
     )
 
+    render_footer()
 
-# =========================================================
-# EXPLORATORY DATA ANALYSIS PAGE
-# =========================================================
+
+# =============================================
+# PAGE 6: EXPLORATORY DATA ANALYSIS
+# =============================================
 
 def eda_page():
 
     st.title("🔍 Exploratory Data Analysis")
 
     st.write(
-        "Understand your dataset through automated exploratory analysis."
+        "Automatically explore datasets and uncover "
+        "important statistical insights."
     )
 
     st.info(
-        "Automated EDA functionality will be integrated here."
+        "EDA functionality will be integrated "
+        "with the Exploratory Data Analysis module."
     )
 
+    render_footer()
 
-# =========================================================
-# REPORTS & DOWNLOADS PAGE
-# =========================================================
+
+# =============================================
+# PAGE 7: REPORTS AND DOWNLOADS
+# =============================================
 
 def reports_page():
 
     st.title("📑 Reports & Downloads")
 
     st.write(
-        "Generate analytical reports and export your results."
+        "Generate analytical reports and export "
+        "your datasets and results."
     )
 
     st.info(
-        "Reporting and export functionality will be integrated here."
+        "Reporting functionality will be integrated "
+        "with the Reporting module."
     )
 
-
-# =========================================================
-# APPLICATION INITIALIZATION
-# =========================================================
-
-apply_custom_style()
+    render_footer()
 
 
-# =========================================================
+# =============================================
 # APPLICATION NAVIGATION
-# =========================================================
+# =============================================
 
 pages = {
 
     "Workspace": [
+
         st.Page(
             home_page,
             title="Home",
             icon="🏠",
             default=True
-        )
-    ],
+        ),
 
-    "Data Operations": [
         st.Page(
             data_explorer_page,
             title="Data Explorer",
             icon="📂"
         ),
 
+    ],
+
+    "Data Operations": [
+
         st.Page(
             data_analysis_page,
             title="Data Analysis",
-            icon="🧮"
+            icon="📊"
         ),
+
+    ],
+
+    "Analytics": [
 
         st.Page(
             visualizations_page,
             title="Visualizations",
-            icon="📊"
-        )
-    ],
+            icon="📈"
+        ),
 
-    "Analytics": [
         st.Page(
             advanced_analysis_page,
             title="Advanced Analysis",
-            icon="📈"
+            icon="🔬"
         ),
 
         st.Page(
             eda_page,
             title="Exploratory Data Analysis",
             icon="🔍"
-        )
+        ),
+
     ],
 
     "Output": [
+
         st.Page(
             reports_page,
             title="Reports & Downloads",
             icon="📑"
-        )
+        ),
+
     ]
+
 }
 
+
+# =============================================
+# RUN APPLICATION
+# =============================================
+
+apply_custom_style()
 
 navigation = st.navigation(pages)
 
