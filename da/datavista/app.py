@@ -1,5 +1,16 @@
 import streamlit as st
-import base64
+from io import BytesIO
+
+from modules.ingestion import (
+    load_csv,
+    load_excel,
+    get_dataset_preview,
+    get_dataset_shape,
+    get_column_info,
+    get_missing_value_summary,
+    get_duplicate_summary,
+    get_data_quality_summary
+)
 
 # =============================================
 # PAGE CONFIGURATION
@@ -383,10 +394,335 @@ def data_explorer_page():
         "Upload, inspect, and understand your datasets."
     )
 
-    st.info(
-        "Data Explorer functionality will be integrated "
-        "with the Data Ingestion module."
+    st.divider()
+
+    # =========================================
+    # DATASET UPLOAD
+    # =========================================
+
+    st.markdown("### Upload Your Dataset")
+
+    uploaded_file = st.file_uploader(
+        "Choose a CSV or Excel file",
+        type=["csv", "xlsx"],
+        help="Supported formats: CSV and Excel (.xlsx)"
     )
+
+    if uploaded_file is not None:
+
+        try:
+            file_buffer = BytesIO(uploaded_file.getvalue())
+
+            file_extension = uploaded_file.name.rsplit(".", 1)[-1].lower()
+
+            if file_extension == "csv":
+                df = load_csv(file_buffer)
+
+            elif file_extension == "xlsx":
+                df = load_excel(file_buffer)
+
+            else:
+                st.error("Unsupported file format.")
+                return
+
+            # Store dataset in session state
+
+            st.session_state["dataset"] = df
+            st.session_state["dataset_name"] = uploaded_file.name
+
+            st.success(
+                f"Successfully uploaded: {uploaded_file.name}"
+            )
+
+        except Exception as error:
+
+            st.error(
+                f"Unable to load dataset: {error}"
+            )
+
+            return
+
+    # =========================================
+    # CHECK DATASET AVAILABILITY
+    # =========================================
+
+    if "dataset" not in st.session_state:
+
+        st.info(
+            "Upload a dataset to begin exploring your data."
+        )
+
+        render_footer()
+        return
+
+    df = st.session_state["dataset"]
+    dataset_name = st.session_state["dataset_name"]
+
+    st.divider()
+
+    # =========================================
+    # DATASET OVERVIEW
+    # =========================================
+
+    st.markdown("### Dataset Overview")
+
+    st.caption(f"Current Dataset: {dataset_name}")
+
+    dataset_shape = get_dataset_shape(df)
+
+    st.markdown("#### Dataset Dimensions")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.metric(
+            label="Total Rows",
+            value=f"{dataset_shape['rows']:,}"
+        )
+
+    with col2:
+        st.metric(
+            label="Total Columns",
+            value=f"{dataset_shape['columns']:,}"
+        )
+
+
+    # =========================================
+    # DATASET PREVIEW
+    # =========================================
+
+    st.markdown("### Dataset Preview")
+
+    preview = get_dataset_preview(df, rows=10)
+
+    st.dataframe(
+        preview,
+        use_container_width=True
+    )
+
+    st.divider()
+
+    # =========================================
+    # DATASET ANALYSIS
+    # =========================================
+
+    st.markdown("### Dataset Analysis")
+
+    tab1, tab2, tab3, tab4 = st.tabs(
+        [
+            "Column Information",
+            "Missing Values",
+            "Duplicates",
+            "Data Quality"
+        ]
+    )
+
+    # COLUMN INFORMATION
+
+
+    with tab1:
+        st.markdown("#### Column Information")
+
+        column_info = get_column_info(df)
+
+        # Add total and missing value counts
+        column_info["total_count"] = len(df)
+
+        column_info["null_count"] = (
+            column_info["total_count"]
+            - column_info["non_null_count"]
+        )
+
+        # Arrange columns for better readability
+        column_info = column_info[
+            [
+                "column_name",
+                "data_type",
+                "total_count",
+                "non_null_count",
+                "null_count"
+            ]
+        ]
+
+        st.dataframe(
+            column_info,
+            use_container_width=True,
+            hide_index=True
+        )
+
+    # MISSING VALUES
+
+
+    with tab2:
+
+        st.markdown("#### Missing Value Summary")
+
+        missing_summary = get_missing_value_summary(df)
+
+        # Calculate summary metrics
+        total_missing = int(
+            missing_summary["missing_count"].sum()
+        )
+
+        affected_columns = int(
+            (missing_summary["missing_count"] > 0).sum()
+        )
+
+        total_cells = df.shape[0] * df.shape[1]
+
+        missing_percentage = (
+            (total_missing / total_cells) * 100
+            if total_cells > 0 else 0
+        )
+
+        # Display metrics
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            st.metric(
+                "Total Missing Values",
+                f"{total_missing:,}"
+            )
+
+        with col2:
+            st.metric(
+                "Affected Columns",
+                f"{affected_columns:,}"
+            )
+
+        with col3:
+            st.metric(
+                "Missing Percentage",
+                f"{missing_percentage:.2f}%"
+            )
+
+        st.divider()
+
+        # Display missing-value details
+        st.markdown("#### Column-wise Missing Values")
+
+        columns_with_missing = missing_summary[
+            missing_summary["missing_count"] > 0
+        ]
+
+        if columns_with_missing.empty:
+
+            st.success("No missing values found in the dataset.")
+
+        else:
+
+            st.dataframe(
+                columns_with_missing,
+                use_container_width=True
+            )
+
+
+    # DUPLICATES
+
+    with tab3:
+        st.markdown("#### Duplicate Summary")
+
+        duplicate_summary = get_duplicate_summary(df)
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            st.metric(
+                "Total Rows",
+                f"{duplicate_summary['total_rows']:,}"
+            )
+
+        with col2:
+            st.metric(
+                "Duplicate Records",
+                f"{duplicate_summary['duplicate_count']:,}"
+            )
+
+        with col3:
+            st.metric(
+                "Duplicate Percentage",
+                f"{duplicate_summary['duplicate_percentage']:.2f}%"
+            )
+
+        st.divider()
+
+        if duplicate_summary["duplicate_count"] == 0:
+            st.success("No duplicate records found in the dataset.")
+        else:
+            st.warning(
+                f"{duplicate_summary['duplicate_count']:,} "
+                "duplicate records detected in the dataset."
+            )
+
+    # DATA QUALITY
+
+
+    with tab4:
+        st.markdown("#### Data Quality Summary")
+
+        quality_summary = get_data_quality_summary(df)
+
+        # Dataset Dimensions
+        st.markdown("##### Dataset Dimensions")
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            st.metric(
+                "Total Rows",
+                f"{quality_summary['total_rows']:,}"
+            )
+
+        with col2:
+            st.metric(
+                "Total Columns",
+                f"{quality_summary['total_columns']:,}"
+            )
+
+        with col3:
+            st.metric(
+                "Total Cells",
+                f"{quality_summary['total_cells']:,}"
+            )
+
+        st.divider()
+
+        # Data Quality Indicators
+        st.markdown("##### Data Quality Indicators")
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            st.metric(
+                "Missing Values",
+                f"{quality_summary['missing_values']:,}"
+            )
+
+        with col2:
+            st.metric(
+                "Duplicate Rows",
+                f"{quality_summary['duplicate_rows']:,}"
+            )
+
+        with col3:
+            st.metric(
+                "Data Completeness",
+                f"{quality_summary['completeness_percentage']:.2f}%"
+            )
+
+        st.divider()
+
+        # Overall Data Quality Status
+        if (
+            quality_summary["missing_values"] == 0
+            and quality_summary["duplicate_rows"] == 0
+        ):
+            st.success("Excellent! No missing values or duplicate rows detected.")
+        elif quality_summary["completeness_percentage"] >= 90:
+            st.warning("Good data completeness, but some quality issues were detected.")
+        else:
+            st.error("Low data completeness. The dataset requires further cleaning.")
+
 
     render_footer()
 
