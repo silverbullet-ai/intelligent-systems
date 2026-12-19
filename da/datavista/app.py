@@ -12,6 +12,20 @@ from modules.ingestion import (
     get_data_quality_summary
 )
 
+from modules.analysis import (
+    calculate_sum,
+    calculate_mean,
+    calculate_median,
+    calculate_mode,
+    calculate_min,
+    calculate_max,
+    get_count,
+    get_distinct_count,
+    calculate_variance,
+    calculate_standard_deviation,
+    group_by
+)
+
 # =============================================
 # PAGE CONFIGURATION
 # =============================================
@@ -731,20 +745,115 @@ def data_explorer_page():
 # PAGE 3: DATA ANALYSIS
 # =============================================
 
+
 def data_analysis_page():
 
     st.title("📊 Data Analysis")
+    st.write("Perform statistical analysis on your dataset.")
+    st.divider()
 
-    st.write(
-        "Perform statistical calculations and analyze your data."
+    # Check whether a dataset is available
+    if "dataset" not in st.session_state:
+        st.info("Please upload a dataset in Data Explorer first.")
+        render_footer()
+        return
+
+    df = st.session_state["dataset"]
+
+    st.markdown("### Basic Statistics")
+
+    # Identify numerical columns
+    numeric_columns = df.select_dtypes(
+        include="number"
+    ).columns.tolist()
+
+    if not numeric_columns:
+        st.warning("No numerical columns found in the dataset.")
+        render_footer()
+        return
+
+    selected_column = st.selectbox(
+        "Select a numerical column",
+        numeric_columns
     )
 
-    st.info(
-        "Data Analysis functionality will be integrated "
-        "with the Data Analysis module."
-    )
+    series = df[selected_column]
+
+    st.caption(f"Analyzing column: {selected_column}")
+
+    st.divider()
+
+    # Calculate statistics
+    total_sum = calculate_sum(series)
+    mean_value = calculate_mean(series)
+    median_value = calculate_median(series)
+    mode_values = calculate_mode(series)
+    min_value = calculate_min(series)
+    max_value = calculate_max(series)
+
+    # Display statistical results
+    st.markdown("#### Statistical Summary")
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.metric("Sum", f"{total_sum:,.2f}")
+
+    with col2:
+        st.metric("Mean", f"{mean_value:,.2f}")
+
+    with col3:
+        st.metric("Median", f"{median_value:,.2f}")
+
+    col4, col5, col6 = st.columns(3)
+
+    with col4:
+        st.metric("Minimum", f"{min_value:,.2f}")
+
+    with col5:
+        st.metric("Maximum", f"{max_value:,.2f}")
+
+    with col6:
+        st.metric(
+            "Mode Count",
+            f"{len(mode_values):,}"
+        )
+
+
+    st.divider()
+
+    st.markdown("#### Mode Analysis")
+
+    if mode_values:
+        mode_display = "  |  ".join(
+            f"{value:,.2f}" if isinstance(value, (int, float))
+            else str(value)
+            for value in mode_values
+        )
+
+        st.info(f"**Mode Values:** {mode_display}")
+
+        if len(mode_values) == 1:
+            st.caption(
+                "The dataset has one mode (unimodal). "
+                "This value occurs more frequently than any other value."
+            )
+        elif len(mode_values) == 2:
+            st.caption(
+                "The dataset has two modes (bimodal). "
+                "Both values share the highest frequency."
+            )
+        else:
+            st.caption(
+                f"The dataset has {len(mode_values)} modes (multimodal). "
+                "These values share the highest frequency."
+            )
+    else:
+        st.info("No mode available for this column.")
+
 
     render_footer()
+
 
 
 # =============================================
