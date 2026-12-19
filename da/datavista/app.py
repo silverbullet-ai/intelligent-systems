@@ -851,10 +851,81 @@ def data_analysis_page():
     else:
         st.info("No mode available for this column.")
 
+    
+    st.divider()
 
+    # ============================================================
+    # COUNT ANALYSIS
+    # ============================================================
+
+    st.markdown("### Count Analysis")
+
+    st.write(
+        "Explore the number of available and distinct values "
+        "in a selected dataset column."
+    )
+
+    selected_count_column = st.selectbox(
+        "Select a column for count analysis",
+        df.columns.tolist(),
+        key="count_analysis_column"
+    )
+
+    count_series = df[selected_count_column]
+
+    # Calculate counts
+    total_count = get_count(count_series)
+
+    distinct_count = get_distinct_count(
+        count_series,
+        dropna=True
+    )
+
+    distinct_count_with_null = get_distinct_count(
+        count_series,
+        dropna=False
+    )
+
+    st.divider()
+
+    # Display results
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.metric(
+            "Non-Missing Count",
+            f"{total_count:,}"
+        )
+
+    with col2:
+        st.metric(
+            "Distinct Values",
+            f"{distinct_count:,}"
+        )
+
+    with col3:
+        st.metric(
+            "Distinct Values (Including Null)",
+            f"{distinct_count_with_null:,}"
+        )
+
+    st.divider()
+
+    st.markdown("#### Understanding the Results")
+
+    st.caption(
+        "**Non-Missing Count:** Number of values excluding missing entries."
+    )
+
+    st.caption(
+        "**Distinct Values:** Number of unique values excluding missing entries."
+    )
+
+    st.caption(
+        "**Distinct Values (Including Null):** Number of unique values "
+        "with missing values included as a distinct category."
+    )
     render_footer()
-
-
 
 # =============================================
 # PAGE 4: VISUALIZATIONS
