@@ -1031,6 +1031,78 @@ def data_analysis_page():
         "**Population:** Uses n degrees of freedom."
     )
 
+
+    st.divider()
+
+    # ============================================================
+    # GROUP BY ANALYSIS
+    # ============================================================
+
+    st.markdown("### Group By Analysis")
+
+    st.write(
+        "Group your dataset by a selected column and "
+        "perform aggregations on another column."
+    )
+
+    # Column selection
+    col1, col2 = st.columns(2)
+
+    with col1:
+        group_column = st.selectbox(
+            "Select Grouping Column",
+            df.columns.tolist(),
+            key="group_by_column"
+        )
+
+    with col2:
+        value_columns = [
+            column for column in df.columns
+            if column != group_column
+        ]
+
+        value_column = st.selectbox(
+            "Select Value Column",
+            value_columns,
+            key="group_value_column"
+        )
+
+    # Aggregation selection
+    aggregation = st.selectbox(
+        "Select Aggregation Method",
+        ["sum", "mean", "median", "count", "min", "max"],
+        key="group_aggregation"
+    )
+
+    st.divider()
+
+    # Perform grouping
+    try:
+        grouped_result = group_by(
+            df=df,
+            group_column=group_column,
+            value_column=value_column,
+            aggregation=aggregation
+        )
+
+        st.markdown("#### Grouped Results")
+
+        st.dataframe(
+            grouped_result,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.caption(
+            f"Grouped by **{group_column}**, "
+            f"aggregating **{value_column}** using "
+            f"**{aggregation}**."
+        )
+
+    except (TypeError, ValueError) as error:
+        st.error(f"Unable to perform grouping: {error}")
+
+
     render_footer()
 
 # =============================================
