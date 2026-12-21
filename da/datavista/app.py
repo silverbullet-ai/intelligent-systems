@@ -925,6 +925,112 @@ def data_analysis_page():
         "**Distinct Values (Including Null):** Number of unique values "
         "with missing values included as a distinct category."
     )
+
+
+    st.divider()
+
+    # ============================================================
+    # DISPERSION ANALYSIS
+    # ============================================================
+
+    st.markdown("### Dispersion Analysis")
+
+    st.write(
+        "Measure how spread out the numerical values are "
+        "from their mean."
+    )
+
+    dispersion_column = st.selectbox(
+        "Select a numerical column for dispersion analysis",
+        numeric_columns,
+        key="dispersion_analysis_column"
+    )
+
+    dispersion_series = df[dispersion_column]
+
+    # Calculate sample statistics
+    sample_variance = calculate_variance(
+        dispersion_series,
+        ddof=1
+    )
+
+    sample_std = calculate_standard_deviation(
+        dispersion_series,
+        ddof=1
+    )
+
+    # Calculate population statistics
+    population_variance = calculate_variance(
+        dispersion_series,
+        ddof=0
+    )
+
+    population_std = calculate_standard_deviation(
+        dispersion_series,
+        ddof=0
+    )
+
+    st.divider()
+
+    # Variance
+    st.markdown("#### Variance")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.metric(
+            "Sample Variance",
+            f"{sample_variance:,.4f}"
+        )
+
+    with col2:
+        st.metric(
+            "Population Variance",
+            f"{population_variance:,.4f}"
+        )
+
+    st.divider()
+
+    # Standard Deviation
+    st.markdown("#### Standard Deviation")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.metric(
+            "Sample Standard Deviation",
+            f"{sample_std:,.4f}"
+        )
+
+    with col2:
+        st.metric(
+            "Population Standard Deviation",
+            f"{population_std:,.4f}"
+        )
+
+    st.divider()
+
+    # Explanation
+    st.markdown("#### Understanding Dispersion")
+
+    st.caption(
+        "**Variance:** Measures the average squared deviation "
+        "of values from their mean."
+    )
+
+    st.caption(
+        "**Standard Deviation:** Measures the spread of values "
+        "in the original unit of the data."
+    )
+
+    st.caption(
+        "**Sample:** Uses n - 1 degrees of freedom."
+    )
+
+    st.caption(
+        "**Population:** Uses n degrees of freedom."
+    )
+
     render_footer()
 
 # =============================================
