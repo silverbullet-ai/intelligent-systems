@@ -26,6 +26,17 @@ from modules.analysis import (
     group_by
 )
 
+from modules.visualization import (
+    create_bar_chart,
+    create_line_chart,
+    create_pie_chart,
+    create_donut_chart,
+    create_scatter_plot,
+    create_histogram,
+    create_box_plot,
+    create_correlation_heatmap
+)
+
 # =============================================
 # PAGE CONFIGURATION
 # =============================================
@@ -1109,19 +1120,335 @@ def data_analysis_page():
 # PAGE 4: VISUALIZATIONS
 # =============================================
 
+
 def visualizations_page():
 
-    st.title("📈 Data Visualizations")
+    st.title("📈 Data Visualization")
+    st.write("Transform your datasets into interactive visual insights.")
+    st.divider()
+
+    if "dataset" not in st.session_state:
+        st.info("Please upload a dataset in Data Explorer first.")
+        render_footer()
+        return
+
+    df = st.session_state["dataset"]
+
+    st.markdown("### Comparison & Trends")
+
+    chart_type = st.selectbox(
+        "Select Visualization",
+        ["Bar Chart", "Line Chart"],
+        key="comparison_chart_type"
+    )
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        x_column = st.selectbox(
+            "Select X-axis Column",
+            df.columns.tolist(),
+            key="comparison_x_column"
+        )
+
+    with col2:
+        numeric_columns = df.select_dtypes(
+            include="number"
+        ).columns.tolist()
+
+        if not numeric_columns:
+            st.warning("No numerical columns available for the Y-axis.")
+            render_footer()
+            return
+
+        y_column = st.selectbox(
+            "Select Y-axis Column",
+            numeric_columns,
+            key="comparison_y_column"
+        )
+
+    chart_title = st.text_input(
+        "Chart Title",
+        value=chart_type,
+        key="comparison_chart_title"
+    )
+
+    st.divider()
+
+    try:
+        if chart_type == "Bar Chart":
+            fig = create_bar_chart(
+                df,
+                x_column,
+                y_column,
+                title=chart_title
+            )
+
+        else:
+            fig = create_line_chart(
+                df,
+                x_column,
+                y_column,
+                title=chart_title
+            )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
+
+    except (TypeError, ValueError) as error:
+        st.error(f"Unable to create visualization: {error}")
+
+
+    st.divider()
+
+    # ============================================================
+    # COMPOSITION
+    # ============================================================
+
+    st.markdown("### Composition")
 
     st.write(
-        "Create interactive visualizations to understand "
-        "patterns and trends in your data."
+        "Visualize how numerical values are distributed "
+        "across different categories."
     )
 
-    st.info(
-        "Visualization functionality will be integrated "
-        "with the Data Visualization module."
+    composition_type = st.selectbox(
+        "Select Visualization",
+        ["Pie Chart", "Donut Chart"],
+        key="composition_chart_type"
     )
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        names_column = st.selectbox(
+            "Select Category Column",
+            df.columns.tolist(),
+            key="composition_names_column"
+        )
+
+    with col2:
+        composition_numeric_columns = df.select_dtypes(
+            include="number"
+        ).columns.tolist()
+
+        if not composition_numeric_columns:
+            st.warning("No numerical columns available for chart values.")
+            render_footer()
+            return
+
+        values_column = st.selectbox(
+            "Select Values Column",
+            composition_numeric_columns,
+            key="composition_values_column"
+        )
+
+    composition_title = st.text_input(
+        "Chart Title",
+        value=composition_type,
+        key="composition_chart_title"
+    )
+
+    st.divider()
+
+    try:
+        if composition_type == "Pie Chart":
+            fig = create_pie_chart(
+                df,
+                names_column,
+                values_column,
+                title=composition_title
+            )
+
+        else:
+            fig = create_donut_chart(
+                df,
+                names_column,
+                values_column,
+                title=composition_title
+            )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
+
+    except (TypeError, ValueError) as error:
+        st.error(f"Unable to create visualization: {error}")
+
+    st.divider()
+
+    # ============================================================
+    # DISTRIBUTION & RELATIONSHIPS
+    # ============================================================
+
+    st.markdown("### Distribution & Relationships")
+
+    st.write(
+        "Explore relationships between numerical variables "
+        "and understand how values are distributed."
+    )
+
+    distribution_type = st.selectbox(
+        "Select Visualization",
+        ["Scatter Plot", "Histogram", "Box Plot"],
+        key="distribution_chart_type"
+    )
+
+    distribution_numeric_columns = df.select_dtypes(
+        include="number"
+    ).columns.tolist()
+
+    if not distribution_numeric_columns:
+        st.warning("No numerical columns available for these visualizations.")
+    else:
+
+        if distribution_type == "Scatter Plot":
+
+            if len(distribution_numeric_columns) < 2:
+                st.warning(
+                    "Scatter Plot requires at least two numerical columns."
+                )
+            else:
+                col1, col2 = st.columns(2)
+
+                with col1:
+                    scatter_x = st.selectbox(
+                        "Select X-axis Column",
+                        distribution_numeric_columns,
+                        key="scatter_x_column"
+                    )
+
+                with col2:
+                    scatter_y_options = [
+                        column for column in distribution_numeric_columns
+                        if column != scatter_x
+                    ]
+
+                    scatter_y = st.selectbox(
+                        "Select Y-axis Column",
+                        scatter_y_options,
+                        key="scatter_y_column"
+                    )
+
+                distribution_title = st.text_input(
+                    "Chart Title",
+                    value="Scatter Plot",
+                    key="scatter_chart_title"
+                )
+
+                try:
+                    fig = create_scatter_plot(
+                        df,
+                        scatter_x,
+                        scatter_y,
+                        title=distribution_title
+                    )
+
+                    st.plotly_chart(
+                        fig,
+                        use_container_width=True
+                    )
+
+                except (TypeError, ValueError) as error:
+                    st.error(f"Unable to create visualization: {error}")
+
+        elif distribution_type == "Histogram":
+
+            histogram_column = st.selectbox(
+                "Select Numerical Column",
+                distribution_numeric_columns,
+                key="histogram_column"
+            )
+
+            distribution_title = st.text_input(
+                "Chart Title",
+                value="Histogram",
+                key="histogram_chart_title"
+            )
+
+            try:
+                fig = create_histogram(
+                    df,
+                    histogram_column,
+                    title=distribution_title
+                )
+
+                st.plotly_chart(
+                    fig,
+                    use_container_width=True
+                )
+
+            except (TypeError, ValueError) as error:
+                st.error(f"Unable to create visualization: {error}")
+
+        else:
+
+            box_column = st.selectbox(
+                "Select Numerical Column",
+                distribution_numeric_columns,
+                key="box_plot_column"
+            )
+
+            distribution_title = st.text_input(
+                "Chart Title",
+                value="Box Plot",
+                key="box_plot_chart_title"
+            )
+
+            try:
+                fig = create_box_plot(
+                    df,
+                    box_column,
+                    title=distribution_title
+                )
+
+                st.plotly_chart(
+                    fig,
+                    use_container_width=True
+                )
+
+            except (TypeError, ValueError) as error:
+                st.error(f"Unable to create visualization: {error}")
+
+    
+    st.divider()
+
+    # ============================================================
+    # CORRELATION ANALYSIS
+    # ============================================================
+
+    st.markdown("### Correlation Analysis")
+
+    st.write(
+        "Explore relationships between numerical variables "
+        "using a correlation heatmap."
+    )
+
+    st.markdown("#### Correlation Heatmap")
+
+    st.caption(
+        "The heatmap displays Pearson correlation coefficients "
+        "between numerical columns."
+    )
+
+    try:
+        fig = create_correlation_heatmap(
+            df,
+            title="Correlation Heatmap"
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
+
+    except (TypeError, ValueError) as error:
+        st.warning(
+            f"Unable to generate correlation heatmap: {error}"
+        )
 
     render_footer()
 
