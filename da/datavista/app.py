@@ -1,5 +1,8 @@
 import streamlit as st
 from io import BytesIO
+import numpy as np
+import plotly.graph_objects as go
+from scipy.stats import gaussian_kde
 
 from modules.ingestion import (
     load_csv,
@@ -35,6 +38,17 @@ from modules.visualization import (
     create_histogram,
     create_box_plot,
     create_correlation_heatmap
+)
+
+from modules.advanced_analysis import (
+    calculate_percentile,
+    calculate_quartiles,
+    calculate_iqr,
+    detect_outliers,
+    calculate_skewness,
+    calculate_kurtosis,
+    calculate_correlation,
+    get_correlation_matrix
 )
 
 # =============================================
@@ -1457,19 +1471,681 @@ def visualizations_page():
 # PAGE 5: ADVANCED ANALYSIS
 # =============================================
 
+
+
 def advanced_analysis_page():
 
     st.title("🔬 Advanced Analysis")
+    st.write(
+        "Explore deeper statistical insights and "
+        "relationships within your dataset."
+    )
+    st.divider()
+
+    if "dataset" not in st.session_state:
+        st.info("Please upload a dataset in Data Explorer first.")
+        render_footer()
+        return
+
+    df = st.session_state["dataset"]
+
+    numeric_columns = df.select_dtypes(
+        include="number"
+    ).columns.tolist()
+
+    if not numeric_columns:
+        st.warning("No numerical columns found in the dataset.")
+        render_footer()
+        return
+
+    # ============================================================
+    # 1. PERCENTILE & QUARTILE ANALYSIS
+    # ============================================================
+
+    st.markdown("### Percentile & Quartile Analysis")
+
+    selected_column = st.selectbox(
+        "Select Numerical Column",
+        numeric_columns,
+        key="percentile_column"
+    )
+
+    series = df[selected_column]
+
+    st.divider()
+
+    # Custom Percentile
+    st.markdown("#### Custom Percentile")
+
+    percentile = st.slider(
+        "Select Percentile",
+        min_value=0,
+        max_value=100,
+        value=90,
+        step=1,
+        key="custom_percentile"
+    )
+
+    percentile_value = calculate_percentile(
+        series,
+        percentile
+    )
+
+    st.metric(
+        f"{percentile}th Percentile",
+        f"{percentile_value:,.2f}"
+    )
+
+    st.caption(
+        f"{percentile}% of the observations are at or below "
+        f"{percentile_value:,.2f}."
+    )
+
+    st.divider()
+
+    # Quartiles
+    st.markdown("#### Quartile Analysis")
+
+    quartiles = calculate_quartiles(series)
+    iqr_value = calculate_iqr(series)
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    with col1:
+        st.metric("Q1 (25th Percentile)", f"{quartiles['Q1']:,.2f}")
+
+    with col2:
+        st.metric("Q2 (50th Percentile)", f"{quartiles['Q2']:,.2f}")
+
+    with col3:
+        st.metric("Q3 (75th Percentile)", f"{quartiles['Q3']:,.2f}")
+
+    with col4:
+        st.metric("Interquartile Range", f"{iqr_value:,.2f}")
+
+    st.caption(
+        "IQR represents the spread of the middle 50% "
+        "of the observations."
+    )
+
+    # ============================================================
+    # 2. OUTLIER DETECTION
+    # ============================================================
+
+    st.divider()
+
+    st.markdown("### Outlier Detection")
 
     st.write(
-        "Explore advanced statistical techniques "
-        "and relationships within your dataset."
+        "Identify potential outliers in numerical data "
+        "using the Interquartile Range (IQR) method."
     )
 
-    st.info(
-        "Advanced Analysis functionality will be integrated "
-        "with the Advanced Analysis module."
+    outlier_column = st.selectbox(
+        "Select Numerical Column for Outlier Detection",
+        numeric_columns,
+        key="outlier_column"
     )
+
+    outlier_series = df[outlier_column]
+
+    st.divider()
+
+    try:
+        outlier_summary = detect_outliers(outlier_series)
+
+        lower_bound = outlier_summary["lower_bound"]
+        upper_bound = outlier_summary["upper_bound"]
+        outlier_count = outlier_summary["outlier_count"]
+        outlier_values = outlier_summary["outliers"]
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            st.metric(
+                "Lower Bound",
+                f"{lower_bound:,.2f}"
+            )
+
+        with col2:
+            st.metric(
+                "Upper Bound",
+                f"{upper_bound:,.2f}"
+            )
+
+        with col3:
+            st.metric(
+                "Outlier Count",
+                f"{outlier_count:,}"
+            )
+
+        st.divider()
+
+        st.markdown("#### Detected Outlier Values")
+
+        if outlier_count > 0:
+
+            outlier_table = outlier_values.rename(
+                "Outlier Value"
+            ).to_frame()
+
+            outlier_table.index.name = "Row Index"
+
+            st.dataframe(
+                outlier_table,
+                use_container_width=True,
+                hide_index=False
+            )
+
+            st.warning(
+                f"{outlier_count:,} potential outlier(s) detected."
+            )
+
+        else:
+            st.success("No potential outliers detected.")
+
+    except (TypeError, ValueError) as error:
+        st.error(f"Unable to perform outlier detection: {error}")
+
+    
+    # ============================================================
+    # 3. DISTRIBUTION SHAPE ANALYSIS
+    # ============================================================
+
+    st.divider()
+
+    st.markdown("### Distribution Shape Analysis")
+
+    st.write(
+        "Examine the shape of numerical distributions "
+        "using skewness and kurtosis."
+    )
+
+    shape_column = st.selectbox(
+        "Select Numerical Column for Distribution Analysis",
+        numeric_columns,
+        key="distribution_shape_column"
+    )
+
+    shape_series = df[shape_column]
+
+    st.divider()
+
+    try:
+        skewness_value = calculate_skewness(shape_series)
+        kurtosis_value = calculate_kurtosis(shape_series)
+
+        clean_values = shape_series.dropna()
+
+        # --------------------------------------------------------
+        # SKEWNESS ANALYSIS
+        # --------------------------------------------------------
+
+        st.markdown("#### Skewness")
+
+        st.metric(
+            "Skewness Value",
+            f"{skewness_value:,.4f}"
+        )
+
+        if skewness_value > 0.5:
+            st.warning(
+                "Positive Skewness: The distribution is right-skewed. "
+                "It has a longer tail towards higher values."
+            )
+
+        elif skewness_value < -0.5:
+            st.warning(
+                "Negative Skewness: The distribution is left-skewed. "
+                "It has a longer tail towards lower values."
+            )
+
+        else:
+            st.success(
+                "Approximately Symmetrical: The distribution has "
+                "relatively balanced tails."
+            )
+
+        
+        # Skewness Visualization
+        st.markdown("##### Skewness Visualization")
+
+        mean_value = clean_values.mean()
+        median_value = clean_values.median()
+
+        # Calculate KDE
+        kde = gaussian_kde(clean_values)
+
+        bandwidth = np.sqrt(kde.covariance[0, 0])
+
+        x_values = np.linspace(
+            clean_values.min() - 3 * bandwidth,
+            clean_values.max() + 3 * bandwidth,
+            300
+        )
+
+        kde_values = kde(x_values)
+
+        skewness_fig = go.Figure()
+
+        # Histogram
+        skewness_fig.add_trace(
+            go.Histogram(
+                x=clean_values,
+                histnorm="probability density",
+                nbinsx=15,
+                name="Observed Distribution",
+                marker=dict(
+                    color="#168BFF",
+                    line=dict(color="#00F0FF", width=1)
+                ),
+                opacity=0.55
+            )
+        )
+
+        # KDE Curve
+        skewness_fig.add_trace(
+            go.Scatter(
+                x=x_values,
+                y=kde_values,
+                mode="lines",
+                name="KDE Curve",
+                line=dict(
+                    color="#00F0FF",
+                    width=3
+                )
+            )
+        )
+
+        # Mean Reference Line
+        skewness_fig.add_vline(
+            x=mean_value,
+            line_dash="dash",
+            line_color="#DCEBFF",
+            line_width=2,
+            annotation_text="Mean",
+            annotation_position="top"
+        )
+
+        # Median Reference Line
+        skewness_fig.add_vline(
+            x=median_value,
+            line_dash="dash",
+            line_color="#A855F7",
+            line_width=2,
+            annotation_text="Median",
+            annotation_position="bottom"
+        )
+
+        skewness_fig.update_layout(
+            title=f"Skewness Distribution – {shape_column}",
+            xaxis_title=shape_column,
+            yaxis_title="Probability Density",
+            template="plotly_dark",
+            barmode="overlay",
+            bargap=0.08,
+            legend=dict(
+                orientation="h",
+                yanchor="bottom",
+                y=1.02,
+                xanchor="right",
+                x=1
+            )
+        )
+
+        st.plotly_chart(
+            skewness_fig,
+            use_container_width=True
+        )
+
+        st.caption(
+            "The KDE curve provides a smoothed view of the distribution. "
+            "The mean and median reference lines help illustrate its asymmetry."
+        )
+
+        # --------------------------------------------------------
+        # KURTOSIS ANALYSIS
+        # --------------------------------------------------------
+
+        st.divider()
+
+        st.markdown("#### Kurtosis")
+
+        st.metric(
+            "Excess Kurtosis",
+            f"{kurtosis_value:,.4f}"
+        )
+
+        if kurtosis_value > 0:
+            st.warning(
+                "Positive Excess Kurtosis (Leptokurtic): "
+                "The distribution has heavier tails than a normal distribution."
+            )
+
+        elif kurtosis_value < 0:
+            st.info(
+                "Negative Excess Kurtosis (Platykurtic): "
+                "The distribution has lighter tails than a normal distribution."
+            )
+
+        else:
+            st.success(
+                "Zero Excess Kurtosis (Mesokurtic): "
+                "The distribution has the same excess kurtosis as a normal distribution."
+            )
+
+        # Kurtosis Visualization
+        st.markdown("##### Kurtosis Visualization")
+
+        std_value = clean_values.std(ddof=0)
+
+        if std_value == 0:
+
+            st.info(
+                "A normal reference curve cannot be displayed "
+                "because all valid observations have the same value."
+            )
+
+        else:
+
+            x_values = np.linspace(
+                mean_value - 4 * std_value,
+                mean_value + 4 * std_value,
+                300
+            )
+
+            normal_curve = (
+                1 / (std_value * np.sqrt(2 * np.pi))
+            ) * np.exp(
+                -0.5 * ((x_values - mean_value) / std_value) ** 2
+            )
+
+            # Calculate KDE
+            kde = gaussian_kde(clean_values)
+
+            kde_values = kde(x_values)
+
+            kurtosis_fig = go.Figure()
+
+            # Observed Distribution
+            kurtosis_fig.add_trace(
+                go.Histogram(
+                    x=clean_values,
+                    histnorm="probability density",
+                    nbinsx=15,
+                    name="Observed Distribution",
+                    marker=dict(color="#168BFF"),
+                    opacity=0.45
+                )
+            )
+
+            # KDE Curve
+            kurtosis_fig.add_trace(
+                go.Scatter(
+                    x=x_values,
+                    y=kde_values,
+                    mode="lines",
+                    name="KDE Curve",
+                    line=dict(
+                        color="#00F0FF",
+                        width=3
+                    )
+                )
+            )
+
+            # Normal Reference Curve
+            kurtosis_fig.add_trace(
+                go.Scatter(
+                    x=x_values,
+                    y=normal_curve,
+                    mode="lines",
+                    name="Normal Reference",
+                    line=dict(
+                        color="#A855F7",
+                        width=3,
+                        dash="dot"
+                    )
+                )
+            )
+
+            kurtosis_fig.update_layout(
+                title=f"Kurtosis Comparison – {shape_column}",
+                xaxis_title=shape_column,
+                yaxis_title="Probability Density",
+                template="plotly_dark",
+                barmode="overlay",
+                legend=dict(
+                    orientation="h",
+                    yanchor="bottom",
+                    y=1.02,
+                    xanchor="right",
+                    x=1
+                )
+            )
+
+            st.plotly_chart(
+                kurtosis_fig,
+                use_container_width=True
+            )
+
+
+        st.caption(
+            "Compare the observed distribution with the normal reference "
+            "curve to explore differences in distribution shape and tails."
+        )
+
+    except (TypeError, ValueError) as error:
+        st.error(
+            f"Unable to perform distribution shape analysis: {error}"
+        )
+
+
+    # ============================================================
+    # 4. CORRELATION ANALYSIS
+    # ============================================================
+
+    st.divider()
+
+    st.markdown("### Correlation Analysis")
+
+    st.write(
+        "Explore relationships between numerical variables "
+        "using correlation coefficients and a correlation matrix."
+    )
+
+    # ------------------------------------------------------------
+    # PAIRWISE CORRELATION
+    # ------------------------------------------------------------
+
+    st.markdown("#### Pairwise Correlation")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        correlation_column_1 = st.selectbox(
+            "Select First Numerical Column",
+            numeric_columns,
+            key="correlation_column_1"
+        )
+
+    with col2:
+        correlation_column_2 = st.selectbox(
+            "Select Second Numerical Column",
+            numeric_columns,
+            index=1 if len(numeric_columns) > 1 else 0,
+            key="correlation_column_2"
+        )
+
+    correlation_method = st.selectbox(
+        "Select Correlation Method",
+        ["Pearson", "Spearman"],
+        key="correlation_method"
+    )
+
+    st.caption(
+        "Pearson measures linear relationships, while Spearman "
+        "measures monotonic relationships using ranks."
+    )
+
+    if correlation_column_1 == correlation_column_2:
+
+        st.warning(
+            "Please select two different numerical columns "
+            "to calculate their correlation."
+        )
+
+    else:
+
+        try:
+            correlation_value = calculate_correlation(
+                df[correlation_column_1],
+                df[correlation_column_2],
+                method=correlation_method.lower()
+            )
+
+            st.divider()
+
+            st.markdown("##### Correlation Result")
+
+            st.metric(
+                f"{correlation_method} Correlation Coefficient",
+                f"{correlation_value:.4f}"
+            )
+
+            # Correlation interpretation
+            if abs(correlation_value) < 0.1:
+                st.info(
+                    "Very Weak or No Correlation: "
+                    "There is little evidence of a relationship "
+                    "between the selected variables."
+                )
+
+            elif abs(correlation_value) < 0.4:
+                relationship = "Weak"
+
+                if correlation_value > 0:
+                    st.info(
+                        f"{relationship} Positive Correlation: "
+                        "The variables tend to move in the same direction."
+                    )
+                else:
+                    st.info(
+                        f"{relationship} Negative Correlation: "
+                        "The variables tend to move in opposite directions."
+                    )
+
+            elif abs(correlation_value) < 0.7:
+                relationship = "Moderate"
+
+                if correlation_value > 0:
+                    st.success(
+                        f"{relationship} Positive Correlation: "
+                        "The variables generally move in the same direction."
+                    )
+                else:
+                    st.warning(
+                        f"{relationship} Negative Correlation: "
+                        "The variables generally move in opposite directions."
+                    )
+
+            else:
+                relationship = "Strong"
+
+                if correlation_value > 0:
+                    st.success(
+                        f"{relationship} Positive Correlation: "
+                        "The variables have a strong tendency to move "
+                        "in the same direction."
+                    )
+                else:
+                    st.warning(
+                        f"{relationship} Negative Correlation: "
+                        "The variables have a strong tendency to move "
+                        "in opposite directions."
+                    )
+
+            st.caption(
+                "Correlation indicates association, not causation. "
+                "The strength thresholds above are general guidelines."
+            )
+
+        except (TypeError, ValueError) as error:
+            st.error(
+                f"Unable to calculate correlation: {error}"
+            )
+
+    # ------------------------------------------------------------
+    # CORRELATION MATRIX
+    # ------------------------------------------------------------
+
+    st.divider()
+
+    st.markdown("#### Correlation Matrix")
+
+    st.write(
+        "Examine the correlation between all numerical columns "
+        "using a correlation heatmap."
+    )
+
+    try:
+        correlation_matrix = get_correlation_matrix(df)
+
+        st.dataframe(
+            correlation_matrix,
+            use_container_width=True
+        )
+
+        st.markdown("##### Correlation Heatmap")
+
+        heatmap_fig = go.Figure(
+            data=go.Heatmap(
+                z=correlation_matrix.values,
+                x=correlation_matrix.columns.tolist(),
+                y=correlation_matrix.index.tolist(),
+                colorscale=[
+                    [0.0, "#168BFF"],
+                    [0.5, "#0B1733"],
+                    [1.0, "#00F0FF"]
+                ],
+                zmin=-1,
+                zmax=1,
+                zmid=0,
+                text=correlation_matrix.round(2).values,
+                texttemplate="%{text}",
+                colorbar=dict(
+                    title="Correlation"
+                ),
+                hovertemplate=(
+                    "Column X: %{x}<br>"
+                    "Column Y: %{y}<br>"
+                    "Correlation: %{z:.4f}"
+                    "<extra></extra>"
+                )
+            )
+        )
+
+        heatmap_fig.update_layout(
+            title="Correlation Matrix Heatmap",
+            template="plotly_dark",
+            xaxis_title="Numerical Columns",
+            yaxis_title="Numerical Columns"
+        )
+
+        st.plotly_chart(
+            heatmap_fig,
+            use_container_width=True
+        )
+
+        st.caption(
+            "Values closer to +1 indicate stronger positive correlation, "
+            "values closer to -1 indicate stronger negative correlation, "
+            "and values near 0 indicate weaker linear correlation."
+        )
+
+    except (TypeError, ValueError) as error:
+        st.error(
+            f"Unable to generate correlation matrix: {error}"
+        )
 
     render_footer()
 
