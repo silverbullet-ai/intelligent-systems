@@ -1,6 +1,7 @@
 import streamlit as st
 from io import BytesIO
 import numpy as np
+import pandas as pd
 import plotly.graph_objects as go
 from scipy.stats import gaussian_kde
 
@@ -49,6 +50,17 @@ from modules.advanced_analysis import (
     calculate_kurtosis,
     calculate_correlation,
     get_correlation_matrix
+)
+
+from modules.eda import (
+    get_eda_overview,
+    get_descriptive_statistics,
+    get_categorical_summary,
+    get_value_counts,
+    get_distribution_summary,
+    get_column_relationships,
+    get_eda_insights,
+    generate_eda_report
 )
 
 # =============================================
@@ -2156,19 +2168,118 @@ def advanced_analysis_page():
 
 def eda_page():
 
-    st.title("🔍 Exploratory Data Analysis")
+    st.title("Exploratory Data Analysis")
 
     st.write(
-        "Automatically explore datasets and uncover "
-        "important statistical insights."
+        "Explore your dataset and discover meaningful "
+        "patterns, trends, and insights."
     )
 
-    st.info(
-        "EDA functionality will be integrated "
-        "with the Exploratory Data Analysis module."
+    st.divider()
+
+    if "dataset" not in st.session_state:
+        st.info("Please upload a dataset in Data Explorer first.")
+        render_footer()
+        return
+
+    df = st.session_state["dataset"]
+
+    # ============================================================
+    # 1. DATASET OVERVIEW
+    # ============================================================
+
+    st.markdown("### Dataset Overview")
+
+    overview = get_eda_overview(df)
+
+    # Dataset Dimensions
+    st.markdown("#### Dataset Dimensions")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.metric(
+            "Total Rows",
+            f"{overview['rows']:,}"
+        )
+
+    with col2:
+        st.metric(
+            "Total Columns",
+            f"{overview['columns']:,}"
+        )
+
+    st.divider()
+
+    # Column Categories
+    st.markdown("#### Column Categories")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.metric(
+            "Numerical Columns",
+            len(overview["numeric_columns"])
+        )
+
+    with col2:
+        st.metric(
+            "Categorical Columns",
+            len(overview["categorical_columns"])
+        )
+
+    st.divider()
+
+    # Data Quality Overview
+    st.markdown("#### Data Quality Overview")
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.metric(
+            "Missing Values",
+            f"{overview['total_missing_values']:,}"
+        )
+
+    with col2:
+        st.metric(
+            "Duplicate Rows",
+            f"{overview['duplicate_rows']:,}"
+        )
+
+    with col3:
+        memory_mb = overview["memory_usage_bytes"] / (1024 ** 2)
+
+        st.metric(
+            "Memory Usage",
+            f"{memory_mb:.2f} MB"
+        )
+
+    st.divider()
+
+    # Column Information
+    st.markdown("#### Column Information")
+
+    column_information = pd.DataFrame({
+        "Column Name": overview["column_names"],
+        "Data Type": [
+            overview["data_types"][column]
+            for column in overview["column_names"]
+        ],
+        "Missing Values": [
+            overview["missing_values"][column]
+            for column in overview["column_names"]
+        ]
+    })
+
+    st.dataframe(
+        column_information,
+        use_container_width=True,
+        hide_index=True
     )
 
     render_footer()
+
 
 
 # =============================================
