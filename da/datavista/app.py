@@ -2278,6 +2278,37 @@ def eda_page():
         hide_index=True
     )
 
+
+    # ============================================================
+    # 2. DESCRIPTIVE STATISTICS
+    # ============================================================
+
+    st.divider()
+
+    st.markdown("### Descriptive Statistics")
+
+    st.write(
+        "Get a statistical summary of all numerical columns "
+        "in your dataset."
+    )
+
+    try:
+        descriptive_stats = get_descriptive_statistics(df)
+
+        st.dataframe(
+            descriptive_stats,
+            use_container_width=True
+        )
+
+        st.caption(
+            "Statistical summary includes count, mean, standard "
+            "deviation, minimum, quartiles, and maximum values."
+        )
+
+    except ValueError as error:
+        st.info(str(error))
+
+
     render_footer()
 
 
