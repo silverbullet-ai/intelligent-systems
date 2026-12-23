@@ -2309,6 +2309,69 @@ def eda_page():
         st.info(str(error))
 
 
+    # ============================================================
+    # 3. CATEGORICAL ANALYSIS
+    # ============================================================
+
+    st.divider()
+
+    st.markdown("### Categorical Analysis")
+
+    st.write(
+        "Explore categorical columns, their unique values, "
+        "frequencies, and percentage distributions."
+    )
+
+    categorical_summary = get_categorical_summary(df)
+
+    if categorical_summary.empty:
+
+        st.info(
+            "No categorical columns found in the dataset."
+        )
+
+    else:
+
+        # Categorical Summary
+        st.markdown("#### Categorical Summary")
+
+        st.dataframe(
+            categorical_summary,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.divider()
+
+        # Value Counts
+        st.markdown("#### Category Frequency Analysis")
+
+        categorical_columns = categorical_summary["column"].tolist()
+
+        selected_categorical_column = st.selectbox(
+            "Select Categorical Column",
+            categorical_columns,
+            key="eda_categorical_column"
+        )
+
+        value_counts = get_value_counts(
+            df[selected_categorical_column]
+        )
+
+        st.dataframe(
+            value_counts,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.caption(
+            "Frequency represents the number of occurrences "
+            "of each category. Percentage represents its "
+            "share of the total observations."
+        )
+
+    
+
     render_footer()
 
 
