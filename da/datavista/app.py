@@ -63,6 +63,13 @@ from modules.eda import (
     generate_eda_report
 )
 
+from modules.reporting import (
+    generate_dataset_report,
+    export_dataframe_to_csv,
+    export_dataframe_to_excel,
+    export_eda_report_to_excel
+)
+
 # =============================================
 # PAGE CONFIGURATION
 # =============================================
@@ -2527,17 +2534,316 @@ def eda_page():
 
 def reports_page():
 
-    st.title("📑 Reports & Downloads")
+    st.title("Reports & Exports")
 
     st.write(
-        "Generate analytical reports and export "
-        "your datasets and results."
+        "Generate analytical reports and export your datasets "
+        "in convenient formats."
     )
 
-    st.info(
-        "Reporting functionality will be integrated "
-        "with the Reporting module."
+    st.divider()
+
+    if "dataset" not in st.session_state:
+        st.info("Please upload a dataset in Data Explorer first.")
+        render_footer()
+        return
+
+    df = st.session_state["dataset"]
+
+    dataset_name = st.session_state.get(
+        "dataset_name",
+        "dataset"
     )
+
+    # ============================================================
+    # 1. DATASET EXPORT
+    # ============================================================
+
+    st.markdown("### Dataset Export")
+
+    st.write(
+        "Download your original dataset in CSV or Excel format."
+    )
+
+    # CSV Export
+    st.markdown("#### CSV Export")
+
+    try:
+        csv_data = export_dataframe_to_csv(df)
+
+        csv_filename = f"{dataset_name.rsplit('.', 1)[0]}.csv"
+
+        st.download_button(
+            label="Download CSV",
+            data=csv_data,
+            file_name=csv_filename,
+            mime="text/csv",
+            use_container_width=True
+        )
+
+    except (TypeError, ValueError) as error:
+        st.error(f"Unable to export CSV: {error}")
+
+    st.divider()
+
+    # Excel Export
+    st.markdown("#### Excel Export")
+
+    sheet_name = st.text_input(
+        "Excel Worksheet Name",
+        value="Dataset",
+        max_chars=31,
+        key="dataset_export_sheet_name"
+    )
+
+    try:
+        excel_data = export_dataframe_to_excel(
+            df,
+            sheet_name=sheet_name
+        )
+
+        excel_filename = f"{dataset_name.rsplit('.', 1)[0]}.xlsx"
+
+        st.download_button(
+            label="Download Excel",
+            data=excel_data,
+            file_name=excel_filename,
+            mime=(
+                "application/vnd.openxmlformats-officedocument."
+                "spreadsheetml.sheet"
+            ),
+            use_container_width=True
+        )
+
+    except (TypeError, ValueError) as error:
+        st.error(f"Unable to export Excel: {error}")
+
+    
+    # ============================================================
+    # 2. EDA REPORT PREVIEW
+    # ============================================================
+
+    st.divider()
+
+    st.markdown("### EDA Report Preview")
+
+    st.write(
+        "Review a consolidated overview of your dataset, "
+        "statistical analysis, categorical distributions, "
+        "and automatically generated insights."
+    )
+
+    try:
+        eda_report = generate_dataset_report(df)
+
+        # --------------------------------------------------------
+        # DATASET OVERVIEW
+        # --------------------------------------------------------
+
+        st.markdown("#### Dataset Overview")
+
+        overview = eda_report["overview"]
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            st.metric(
+                "Total Rows",
+                f"{overview['rows']:,}"
+            )
+
+        with col2:
+            st.metric(
+                "Total Columns",
+                f"{overview['columns']:,}"
+            )
+
+        with col3:
+            st.metric(
+                "Missing Values",
+                f"{overview['total_missing_values']:,}"
+            )
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            st.metric(
+                "Duplicate Rows",
+                f"{overview['duplicate_rows']:,}"
+            )
+
+        with col2:
+            st.metric(
+                "Numerical Columns",
+                len(overview["numeric_columns"])
+            )
+
+        with col3:
+            st.metric(
+                "Categorical Columns",
+                len(overview["categorical_columns"])
+            )
+
+        # --------------------------------------------------------
+        # DESCRIPTIVE STATISTICS
+        # --------------------------------------------------------
+
+        st.divider()
+
+        st.markdown("#### Descriptive Statistics")
+
+        descriptive_stats = eda_report["descriptive_statistics"]
+
+        if descriptive_stats.empty:
+            st.info("No descriptive statistics available.")
+        else:
+            st.dataframe(
+                descriptive_stats,
+                use_container_width=True
+            )
+
+        # --------------------------------------------------------
+        # CATEGORICAL SUMMARY
+        # --------------------------------------------------------
+
+        st.divider()
+
+        st.markdown("#### Categorical Summary")
+
+        categorical_summary = eda_report["categorical_summary"]
+
+        if categorical_summary.empty:
+            st.info("No categorical summary available.")
+        else:
+            st.dataframe(
+                categorical_summary,
+                use_container_width=True,
+                hide_index=True
+            )
+
+        # --------------------------------------------------------
+        # CATEGORICAL VALUE COUNTS
+        # --------------------------------------------------------
+
+        st.divider()
+
+        st.markdown("#### Categorical Value Counts")
+
+        categorical_value_counts = eda_report[
+            "categorical_value_counts"
+        ]
+
+        if not categorical_value_counts:
+            st.info("No categorical value counts available.")
+
+        else:
+            for column_name, value_counts in categorical_value_counts.items():
+
+                with st.expander(f"{column_name} – Value Counts"):
+
+                    st.dataframe(
+                        value_counts,
+                        use_container_width=True,
+                        hide_index=True
+                    )
+
+        # --------------------------------------------------------
+        # DISTRIBUTION SUMMARY
+        # --------------------------------------------------------
+
+        st.divider()
+
+        st.markdown("#### Distribution Summary")
+
+        distribution_summary = eda_report["distribution_summary"]
+
+        if distribution_summary.empty:
+            st.info("No distribution summary available.")
+        else:
+            st.dataframe(
+                distribution_summary,
+                use_container_width=True,
+                hide_index=True
+            )
+
+        # --------------------------------------------------------
+        # AUTOMATED EDA INSIGHTS
+        # --------------------------------------------------------
+
+        st.divider()
+
+        st.markdown("#### Automated EDA Insights")
+
+        insights = eda_report["insights"]
+
+        if insights:
+
+            for index, insight in enumerate(insights, start=1):
+
+                st.info(
+                    f"**Insight {index}:** {insight}"
+                )
+
+        else:
+            st.success(
+                "No notable observations were identified."
+            )
+
+    except (TypeError, ValueError, KeyError) as error:
+
+        st.error(
+            f"Unable to generate EDA report preview: {error}"
+        )
+
+    
+    # ============================================================
+    # 3. EDA REPORT EXPORT
+    # ============================================================
+
+    st.divider()
+
+    st.markdown("### EDA Report Export")
+
+    st.write(
+        "Download a complete Exploratory Data Analysis report "
+        "as a multi-sheet Excel workbook."
+    )
+
+    st.markdown("#### Excel Report")
+
+    st.info(
+        "The workbook includes separate worksheets for dataset "
+        "overview, descriptive statistics, categorical summary, "
+        "value counts, distribution summary, and automated insights."
+    )
+
+    try:
+        eda_excel_data = export_eda_report_to_excel(df)
+
+        report_filename = (
+            f"{dataset_name.rsplit('.', 1)[0]}_EDA_Report.xlsx"
+        )
+
+        st.download_button(
+            label="Download EDA Report",
+            data=eda_excel_data,
+            file_name=report_filename,
+            mime=(
+                "application/vnd.openxmlformats-officedocument."
+                "spreadsheetml.sheet"
+            ),
+            use_container_width=True
+        )
+
+    except (TypeError, ValueError, KeyError) as error:
+
+        st.error(
+            f"Unable to export EDA report: {error}"
+        )
+
+
+    render_footer()
+
 
 
 # =============================================
