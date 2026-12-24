@@ -28,7 +28,7 @@ def get_app_version():
 
 def get_app_author():
     """Return the application author."""
-    return "Aahish Aayan"
+    return "Aahish Aayan (Silver Bullet)"
 
 
 def get_app_category():
