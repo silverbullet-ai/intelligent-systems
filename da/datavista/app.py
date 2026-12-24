@@ -2369,8 +2369,153 @@ def eda_page():
             "of each category. Percentage represents its "
             "share of the total observations."
         )
-
     
+
+    # ============================================================
+    # 4. DISTRIBUTION SUMMARY
+    # ============================================================
+
+    st.divider()
+
+    st.markdown("### Distribution Summary")
+
+    st.write(
+        "Explore the statistical distribution of numerical "
+        "columns using measures of central tendency, dispersion, "
+        "and distribution shape."
+    )
+
+    try:
+        distribution_summary = get_distribution_summary(df)
+
+        st.dataframe(
+            distribution_summary,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.caption(
+            "The summary includes mean, median, standard deviation, "
+            "minimum, quartiles, maximum, IQR, skewness, and kurtosis."
+        )
+
+    except ValueError as error:
+        st.info(str(error))
+
+    # ============================================================
+    # 5. COLUMN RELATIONSHIPS
+    # ============================================================
+
+    st.divider()
+
+    st.markdown("### Column Relationships")
+
+    st.write(
+        "Explore how numerical values vary across different "
+        "categorical groups in your dataset."
+    )
+
+    # Identify categorical and numerical columns
+    categorical_columns = df.select_dtypes(
+        include=["object", "category", "bool", "str"]
+    ).columns.tolist()
+
+    numeric_columns = df.select_dtypes(
+        include="number"
+    ).columns.tolist()
+
+    if not categorical_columns:
+        st.info(
+            "No categorical columns found in the dataset."
+        )
+
+    elif not numeric_columns:
+        st.info(
+            "No numerical columns found in the dataset."
+        )
+
+    else:
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            selected_categorical_column = st.selectbox(
+                "Select Categorical Column",
+                categorical_columns,
+                key="eda_relationship_categorical"
+            )
+
+        with col2:
+            selected_numeric_column = st.selectbox(
+                "Select Numerical Column",
+                numeric_columns,
+                key="eda_relationship_numeric"
+            )
+
+        try:
+            relationship_summary = get_column_relationships(
+                df,
+                selected_categorical_column,
+                selected_numeric_column
+            )
+
+            st.divider()
+
+            st.markdown("#### Relationship Summary")
+
+            st.dataframe(
+                relationship_summary,
+                use_container_width=True,
+                hide_index=True
+            )
+
+            st.caption(
+                "Compare count, mean, median, and standard deviation "
+                "of the selected numerical column across categories."
+            )
+
+        except (TypeError, ValueError) as error:
+            st.error(
+                f"Unable to analyse column relationships: {error}"
+            )
+        
+    # ============================================================
+    # 6. AUTOMATED EDA INSIGHTS
+    # ============================================================
+
+    st.divider()
+
+    st.markdown("### Automated EDA Insights")
+
+    st.write(
+        "Automatically discover notable observations about "
+        "your dataset, including missing values, duplicate rows, "
+        "constant columns, and numerical distribution patterns."
+    )
+
+    try:
+        insights = get_eda_insights(df)
+
+        if insights:
+
+            st.markdown("#### Generated Insights")
+
+            for index, insight in enumerate(insights, start=1):
+
+                st.info(
+                    f"**Insight {index}:** {insight}"
+                )
+
+        else:
+            st.success(
+                "No notable observations were identified in the dataset."
+            )
+
+    except (TypeError, ValueError) as error:
+        st.error(
+            f"Unable to generate EDA insights: {error}"
+        )
+
 
     render_footer()
 
@@ -2393,8 +2538,6 @@ def reports_page():
         "Reporting functionality will be integrated "
         "with the Reporting module."
     )
-
-    render_footer()
 
 
 # =============================================
