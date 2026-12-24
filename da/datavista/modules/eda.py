@@ -1,9 +1,17 @@
+"""
+DATAVISTA - Exploratory Data Analysis Module
+
+Provides functionality for generating dataset overviews, descriptive
+statistics, categorical summaries, distribution analysis, and automated
+exploratory data analysis insights.
+"""
+
 import pandas as pd
 
 
-# --------------------------------------------------
-# Validation Helpers
-# --------------------------------------------------
+# ============================================================
+# VALIDATION HELPERS
+# ============================================================
 
 def _validate_dataframe(df):
     """Validate that the input is a non-empty DataFrame."""
@@ -40,9 +48,9 @@ def _get_categorical_columns(df):
     ).columns.tolist()
 
 
-# --------------------------------------------------
-# 1. EDA Overview
-# --------------------------------------------------
+# ============================================================
+# 1. EDA OVERVIEW
+# ============================================================
 
 def get_eda_overview(df):
     """Generate a high-level overview of a dataset."""
@@ -63,13 +71,13 @@ def get_eda_overview(df):
         "duplicate_rows": int(df.duplicated().sum()),
         "memory_usage_bytes": int(
             df.memory_usage(deep=True).sum()
-        ),
+        )
     }
 
 
-# --------------------------------------------------
-# 2. Descriptive Statistics
-# --------------------------------------------------
+# ============================================================
+# 2. DESCRIPTIVE STATISTICS
+# ============================================================
 
 def get_descriptive_statistics(df):
     """Generate descriptive statistics for numeric columns."""
@@ -85,9 +93,9 @@ def get_descriptive_statistics(df):
     return numeric_df.describe().T
 
 
-# --------------------------------------------------
-# 3. Categorical Summary
-# --------------------------------------------------
+# ============================================================
+# 3. CATEGORICAL SUMMARY
+# ============================================================
 
 def get_categorical_summary(df):
     """Summarize categorical columns."""
@@ -125,7 +133,7 @@ def get_categorical_summary(df):
             "missing": int(series.isna().sum()),
             "unique": unique_count,
             "top": top_value,
-            "frequency": top_frequency,
+            "frequency": top_frequency
         })
 
     return pd.DataFrame(
@@ -136,14 +144,14 @@ def get_categorical_summary(df):
             "missing",
             "unique",
             "top",
-            "frequency",
-        ],
+            "frequency"
+        ]
     )
 
 
-# --------------------------------------------------
-# 4. Value Counts
-# --------------------------------------------------
+# ============================================================
+# 4. VALUE COUNTS
+# ============================================================
 
 def get_value_counts(series):
     """Calculate category frequencies and percentages."""
@@ -162,13 +170,13 @@ def get_value_counts(series):
     return pd.DataFrame({
         "value": counts.index.tolist(),
         "count": counts.values,
-        "percentage": percentages.values,
+        "percentage": percentages.values
     })
 
 
-# --------------------------------------------------
-# 5. Distribution Summary
-# --------------------------------------------------
+# ============================================================
+# 5. DISTRIBUTION SUMMARY
+# ============================================================
 
 def get_distribution_summary(df):
     """Analyze the distributions of numeric columns."""
@@ -198,7 +206,7 @@ def get_distribution_summary(df):
                 "max": float("nan"),
                 "iqr": float("nan"),
                 "skewness": float("nan"),
-                "kurtosis": float("nan"),
+                "kurtosis": float("nan")
             })
             continue
 
@@ -216,15 +224,15 @@ def get_distribution_summary(df):
             "max": float(series.max()),
             "iqr": float(q3 - q1),
             "skewness": float(series.skew()),
-            "kurtosis": float(series.kurt()),
+            "kurtosis": float(series.kurt())
         })
 
     return pd.DataFrame(summary)
 
 
-# --------------------------------------------------
-# 6. Column Relationships
-# --------------------------------------------------
+# ============================================================
+# 6. COLUMN RELATIONSHIPS
+# ============================================================
 
 def get_column_relationships(
     df,
@@ -276,9 +284,9 @@ def get_column_relationships(
     return grouped
 
 
-# --------------------------------------------------
-# 7. EDA Insights
-# --------------------------------------------------
+# ============================================================
+# 7. EDA INSIGHTS
+# ============================================================
 
 def get_eda_insights(df):
     """Generate rule-based observations about a dataset."""
@@ -315,7 +323,9 @@ def get_eda_insights(df):
             )
 
     else:
-        insights.append("The dataset contains no missing values.")
+        insights.append(
+            "The dataset contains no missing values."
+        )
 
     # Duplicate rows
     duplicate_count = int(df.duplicated().sum())
@@ -325,7 +335,9 @@ def get_eda_insights(df):
             f"The dataset contains {duplicate_count} duplicate rows."
         )
     else:
-        insights.append("The dataset contains no duplicate rows.")
+        insights.append(
+            "The dataset contains no duplicate rows."
+        )
 
     # Constant columns
     constant_columns = [
@@ -364,9 +376,9 @@ def get_eda_insights(df):
     return insights
 
 
-# --------------------------------------------------
-# 8. Complete EDA Report
-# --------------------------------------------------
+# ============================================================
+# 8. COMPLETE EDA REPORT
+# ============================================================
 
 def generate_eda_report(df):
     """Generate a structured exploratory data analysis report."""
@@ -400,5 +412,5 @@ def generate_eda_report(df):
         "categorical_summary": categorical_summary,
         "categorical_value_counts": categorical_value_counts,
         "distribution_summary": distribution_summary,
-        "insights": get_eda_insights(df),
+        "insights": get_eda_insights(df)
     }

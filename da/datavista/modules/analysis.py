@@ -1,4 +1,13 @@
+"""
+DATAVISTA - Data Analysis Module
+
+Provides functionality for calculating descriptive statistics,
+measuring data dispersion, counting distinct values, and performing
+group-by aggregations on datasets.
+"""
+
 import pandas as pd
+
 
 # ============================================================
 # INTERNAL VALIDATION HELPERS
@@ -207,7 +216,11 @@ def calculate_variance(series, ddof=1):
     """
     _validate_numeric_series(series)
 
-    if not isinstance(ddof, int) or isinstance(ddof, bool) or ddof < 0:
+    if (
+        not isinstance(ddof, int)
+        or isinstance(ddof, bool)
+        or ddof < 0
+    ):
         raise ValueError("ddof must be a non-negative integer.")
 
     return series.var(ddof=ddof)
@@ -232,7 +245,11 @@ def calculate_standard_deviation(series, ddof=1):
     """
     _validate_numeric_series(series)
 
-    if not isinstance(ddof, int) or isinstance(ddof, bool) or ddof < 0:
+    if (
+        not isinstance(ddof, int)
+        or isinstance(ddof, bool)
+        or ddof < 0
+    ):
         raise ValueError("ddof must be a non-negative integer.")
 
     return series.std(ddof=ddof)
@@ -296,7 +313,10 @@ def group_by(df, group_column, value_column, aggregation="sum"):
             )
 
     grouped_df = (
-        df.groupby(group_column, dropna=False)[value_column]
+        df.groupby(
+            group_column,
+            dropna=False
+        )[value_column]
         .agg(aggregation)
         .reset_index(name=f"{aggregation}_{value_column}")
     )

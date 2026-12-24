@@ -4,24 +4,26 @@ DATAVISTA - Reporting Module
 Provides consolidated EDA reports and dataset export functionality.
 """
 
-from io import BytesIO
 import re
+from io import BytesIO
 
 import pandas as pd
 
 from modules.eda import generate_eda_report
 
 
+# ============================================================
+# INTERNAL VALIDATION HELPERS
+# ============================================================
+
 def _validate_dataframe(df):
     """Validate that the input is a pandas DataFrame."""
-
     if not isinstance(df, pd.DataFrame):
         raise TypeError("Input must be a pandas DataFrame.")
 
 
 def _validate_sheet_name(sheet_name):
     """Validate an Excel worksheet name."""
-
     if not isinstance(sheet_name, str):
         raise TypeError("Sheet name must be a string.")
 
@@ -29,9 +31,12 @@ def _validate_sheet_name(sheet_name):
         raise ValueError("Sheet name cannot be empty.")
 
 
+# ============================================================
+# INTERNAL EXCEL WORKSHEET HELPERS
+# ============================================================
+
 def _sanitize_sheet_name(sheet_name):
     """Remove characters that are invalid in Excel worksheet names."""
-
     sanitized = re.sub(r"[\[\]:*?/\\]", "_", str(sheet_name))
     sanitized = sanitized.strip().strip("'")
 
@@ -43,7 +48,6 @@ def _sanitize_sheet_name(sheet_name):
 
 def _get_unique_sheet_name(sheet_name, used_names):
     """Generate a unique Excel worksheet name."""
-
     base_name = _sanitize_sheet_name(sheet_name)
     candidate = base_name
     counter = 1
@@ -58,9 +62,12 @@ def _get_unique_sheet_name(sheet_name, used_names):
     return candidate
 
 
+# ============================================================
+# INTERNAL DATA CONVERSION HELPER
+# ============================================================
+
 def _convert_to_dataframe(data):
     """Convert different report data structures into DataFrames."""
-
     if isinstance(data, pd.DataFrame):
         return data
 
@@ -69,24 +76,36 @@ def _convert_to_dataframe(data):
 
     if isinstance(data, dict):
         if not data:
-            return pd.DataFrame(columns=["Metric", "Value"])
+            return pd.DataFrame(
+                columns=["Metric", "Value"]
+            )
 
         return pd.DataFrame(
             list(data.items()),
-            columns=["Metric", "Value"],
+            columns=["Metric", "Value"]
         )
 
     if isinstance(data, list):
         if not data:
-            return pd.DataFrame(columns=["Insight"])
+            return pd.DataFrame(
+                columns=["Insight"]
+            )
 
         if all(isinstance(item, dict) for item in data):
             return pd.DataFrame(data)
 
-        return pd.DataFrame({"Insight": [str(item) for item in data]})
+        return pd.DataFrame({
+            "Insight": [str(item) for item in data]
+        })
 
-    return pd.DataFrame({"Value": [data]})
+    return pd.DataFrame({
+        "Value": [data]
+    })
 
+
+# ============================================================
+# 1. CONSOLIDATED DATASET REPORT
+# ============================================================
 
 def generate_dataset_report(df):
     """
@@ -95,11 +114,14 @@ def generate_dataset_report(df):
     Returns:
         dict: Structured EDA report.
     """
-
     _validate_dataframe(df)
 
     return generate_eda_report(df)
 
+
+# ============================================================
+# 2. CSV EXPORT
+# ============================================================
 
 def export_dataframe_to_csv(df):
     """
@@ -108,11 +130,14 @@ def export_dataframe_to_csv(df):
     Returns:
         bytes: CSV file content.
     """
-
     _validate_dataframe(df)
 
     return df.to_csv(index=False).encode("utf-8-sig")
 
+
+# ============================================================
+# 3. EXCEL DATASET EXPORT
+# ============================================================
 
 def export_dataframe_to_excel(df, sheet_name="Dataset"):
     """
@@ -121,7 +146,6 @@ def export_dataframe_to_excel(df, sheet_name="Dataset"):
     Returns:
         bytes: Excel workbook content.
     """
-
     _validate_dataframe(df)
     _validate_sheet_name(sheet_name)
 
@@ -131,11 +155,15 @@ def export_dataframe_to_excel(df, sheet_name="Dataset"):
         df.to_excel(
             writer,
             sheet_name=_sanitize_sheet_name(sheet_name),
-            index=False,
+            index=False
         )
 
     return output.getvalue()
 
+
+# ============================================================
+# 4. EDA REPORT EXCEL EXPORT
+# ============================================================
 
 def export_eda_report_to_excel(df):
     """
@@ -147,7 +175,6 @@ def export_eda_report_to_excel(df):
     Returns:
         bytes: Excel workbook content.
     """
-
     _validate_dataframe(df)
 
     report = generate_dataset_report(df)
@@ -164,10 +191,9 @@ def export_eda_report_to_excel(df):
                 and isinstance(section_data, dict)
             ):
                 for column_name, value_counts in section_data.items():
-
                     sheet_name = _get_unique_sheet_name(
                         f"{column_name}_counts",
-                        used_names,
+                        used_names
                     )
 
                     result = _convert_to_dataframe(value_counts)
@@ -175,7 +201,7 @@ def export_eda_report_to_excel(df):
                     result.to_excel(
                         writer,
                         sheet_name=sheet_name,
-                        index=False,
+                        index=False
                     )
 
                 continue
@@ -183,7 +209,7 @@ def export_eda_report_to_excel(df):
             # Export all other report sections.
             sheet_name = _get_unique_sheet_name(
                 section_name,
-                used_names,
+                used_names
             )
 
             result = _convert_to_dataframe(section_data)
@@ -191,7 +217,7 @@ def export_eda_report_to_excel(df):
             result.to_excel(
                 writer,
                 sheet_name=sheet_name,
-                index=False,
+                index=False
             )
 
     return output.getvalue()

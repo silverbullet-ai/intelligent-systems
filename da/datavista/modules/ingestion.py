@@ -1,3 +1,10 @@
+"""
+DATAVISTA - Data Ingestion Module
+
+Provides functionality for loading datasets, inspecting their structure,
+and evaluating basic data quality.
+"""
+
 import pandas as pd
 
 
@@ -188,7 +195,8 @@ def get_duplicate_summary(df):
         "total_rows": total_rows,
         "duplicate_count": duplicate_count,
         "duplicate_percentage": round(
-            duplicate_percentage, 2
+            duplicate_percentage,
+            2
         )
     }
 
@@ -231,6 +239,7 @@ def get_data_quality_summary(df):
         "missing_values": missing_count,
         "duplicate_rows": duplicate_count,
         "completeness_percentage": round(
-            completeness_percentage, 2
+            completeness_percentage,
+            2
         )
     }

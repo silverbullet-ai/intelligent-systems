@@ -1,6 +1,23 @@
-import pandas as pd
-from scipy.stats import skew, kurtosis, pearsonr, spearmanr
+"""
+DATAVISTA - Advanced Analysis Module
 
+Provides functionality for percentile and quartile calculations,
+outlier detection, distribution shape analysis, and correlation
+analysis between numerical variables.
+"""
+
+import pandas as pd
+from scipy.stats import (
+    kurtosis,
+    pearsonr,
+    skew,
+    spearmanr
+)
+
+
+# ============================================================
+# INTERNAL VALIDATION HELPERS
+# ============================================================
 
 def _validate_series(series):
     """Validate that the input is a Pandas Series."""
@@ -19,7 +36,9 @@ def _validate_numeric_series(series):
         raise TypeError("Series must contain numeric data.")
 
     if series.dropna().empty:
-        raise ValueError("Series must contain at least one non-missing value.")
+        raise ValueError(
+            "Series must contain at least one non-missing value."
+        )
 
 
 def _validate_dataframe(df):
@@ -31,6 +50,10 @@ def _validate_dataframe(df):
         raise ValueError("DataFrame cannot be empty.")
 
 
+# ============================================================
+# 1. PERCENTILE
+# ============================================================
+
 def calculate_percentile(series, percentile):
     """Calculate a specified percentile of a numeric Series."""
     _validate_numeric_series(series)
@@ -40,10 +63,16 @@ def calculate_percentile(series, percentile):
         or not isinstance(percentile, (int, float))
         or not 0 <= percentile <= 100
     ):
-        raise ValueError("Percentile must be a number between 0 and 100.")
+        raise ValueError(
+            "Percentile must be a number between 0 and 100."
+        )
 
     return float(series.quantile(percentile / 100))
 
+
+# ============================================================
+# 2. QUARTILES
+# ============================================================
 
 def calculate_quartiles(series):
     """Calculate the first, second, and third quartiles."""
@@ -54,9 +83,13 @@ def calculate_quartiles(series):
     return {
         "Q1": float(quartiles.loc[0.25]),
         "Q2": float(quartiles.loc[0.50]),
-        "Q3": float(quartiles.loc[0.75]),
+        "Q3": float(quartiles.loc[0.75])
     }
 
+
+# ============================================================
+# 3. INTERQUARTILE RANGE (IQR)
+# ============================================================
 
 def calculate_iqr(series):
     """Calculate the interquartile range."""
@@ -64,6 +97,10 @@ def calculate_iqr(series):
 
     return quartiles["Q3"] - quartiles["Q1"]
 
+
+# ============================================================
+# 4. OUTLIER DETECTION
+# ============================================================
 
 def detect_outliers(series):
     """Detect outliers using the IQR method."""
@@ -85,9 +122,13 @@ def detect_outliers(series):
         "outliers": outliers,
         "lower_bound": float(lower_bound),
         "upper_bound": float(upper_bound),
-        "outlier_count": int(len(outliers)),
+        "outlier_count": int(len(outliers))
     }
 
+
+# ============================================================
+# 5. SKEWNESS
+# ============================================================
 
 def calculate_skewness(series):
     """Calculate the skewness of a numeric Series."""
@@ -96,10 +137,16 @@ def calculate_skewness(series):
     values = series.dropna()
 
     if len(values) < 3:
-        raise ValueError("At least three observations are required.")
+        raise ValueError(
+            "At least three observations are required."
+        )
 
     return float(skew(values, bias=False))
 
+
+# ============================================================
+# 6. KURTOSIS
+# ============================================================
 
 def calculate_kurtosis(series):
     """Calculate Fisher's excess kurtosis of a numeric Series."""
@@ -108,10 +155,22 @@ def calculate_kurtosis(series):
     values = series.dropna()
 
     if len(values) < 4:
-        raise ValueError("At least four observations are required.")
+        raise ValueError(
+            "At least four observations are required."
+        )
 
-    return float(kurtosis(values, fisher=True, bias=False))
+    return float(
+        kurtosis(
+            values,
+            fisher=True,
+            bias=False
+        )
+    )
 
+
+# ============================================================
+# 7. CORRELATION
+# ============================================================
 
 def calculate_correlation(series1, series2, method="pearson"):
     """Calculate Pearson or Spearman correlation between two Series."""
@@ -124,7 +183,9 @@ def calculate_correlation(series1, series2, method="pearson"):
         )
 
     if len(series1) != len(series2):
-        raise ValueError("Both Series must have the same length.")
+        raise ValueError(
+            "Both Series must have the same length."
+        )
 
     combined = pd.concat(
         [series1, series2],
@@ -137,10 +198,14 @@ def calculate_correlation(series1, series2, method="pearson"):
         )
 
     if combined.iloc[:, 0].nunique() < 2:
-        raise ValueError("The first Series must contain varying values.")
+        raise ValueError(
+            "The first Series must contain varying values."
+        )
 
     if combined.iloc[:, 1].nunique() < 2:
-        raise ValueError("The second Series must contain varying values.")
+        raise ValueError(
+            "The second Series must contain varying values."
+        )
 
     if method == "pearson":
         correlation, _ = pearsonr(
@@ -155,6 +220,10 @@ def calculate_correlation(series1, series2, method="pearson"):
 
     return float(correlation)
 
+
+# ============================================================
+# 8. CORRELATION MATRIX
+# ============================================================
 
 def get_correlation_matrix(df):
     """Generate a correlation matrix for numeric DataFrame columns."""
