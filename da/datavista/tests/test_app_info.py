@@ -1,3 +1,4 @@
+from pathlib import Path
 from modules.app_info import (
     get_app_name,
     get_app_description,
@@ -31,11 +32,17 @@ def test_get_app_category():
 
 
 def test_get_app_logo():
-    assert get_app_logo() == "assets/datavista_logo.png"
+    logo_path = Path(get_app_logo())
+
+    assert logo_path.name == "datavista_logo.png"
+    assert logo_path.is_file()
 
 
 def test_get_app_icon():
-    assert get_app_icon() == "assets/datavista_favicon.png"
+    icon_path = Path(get_app_icon())
+
+    assert icon_path.name == "datavista_favicon.png"
+    assert icon_path.is_file()
 
 
 def test_get_app_metadata():

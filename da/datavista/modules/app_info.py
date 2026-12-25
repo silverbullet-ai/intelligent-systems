@@ -6,6 +6,7 @@ Centralises application metadata, branding information,
 and basic configuration for the DATAVISTA application.
 """
 
+from pathlib import Path
 
 # ============================================================
 # 1. APPLICATION IDENTITY
@@ -35,20 +36,21 @@ def get_app_category():
     """Return the application category."""
     return "Data Analytics & Exploration Workbench"
 
-
 # ============================================================
 # 2. APPLICATION ASSETS
 # ============================================================
 
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+ASSETS_DIR = PROJECT_ROOT / "assets"
+
 def get_app_logo():
-    """Return the application logo path."""
-    return "assets/datavista_logo.png"
+    """Return the absolute application logo path."""
+    return str(ASSETS_DIR / "datavista_logo.png")
 
 
 def get_app_icon():
-    """Return the application favicon path."""
-    return "assets/datavista_favicon.png"
-
+    """Return the absolute application favicon path."""
+    return str(ASSETS_DIR / "datavista_favicon.png")
 
 # ============================================================
 # 3. APPLICATION METADATA
