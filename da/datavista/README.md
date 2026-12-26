@@ -20,73 +20,75 @@
 
 ## Overview
 
-**DATAVISTA** is a Python-based Data Analytics & Exploration Workbench designed to simplify dataset exploration, statistical analysis, visualization, and reporting.
+**DATAVISTA** is a Python-based Data Analytics & Exploration Workbench built to make dataset exploration, statistical analysis, visualization, and reporting more accessible.
 
-The application provides an integrated workspace where users can upload datasets, inspect their structure, explore data quality, perform analytical operations, and discover meaningful patterns through interactive visualizations.
+It provides an integrated environment where users can upload datasets, examine their structure, assess data quality, perform analytical operations, and uncover meaningful insights through interactive visualizations.
 
-Built using Streamlit, DATAVISTA follows a modular architecture that separates data ingestion, analysis, visualization, reporting, and application functionality.
+Developed using Streamlit, DATAVISTA follows a modular architecture that organizes data ingestion, analysis, exploratory data analysis, visualization, and reporting into dedicated components.
 
 ## Live Application
 
 **[Launch DATAVISTA](https://datavista-app.streamlit.app/)**
 
-Explore the application directly through Streamlit Community Cloud.
+Explore DATAVISTA directly through its live Streamlit Community Cloud deployment.
 
 ## Features
 
 ### Data Exploration
 
-- CSV dataset upload.
-- Dataset preview and inspection.
-- Dataset dimensions and structural information.
-- Column-level data types and statistics.
-- Missing-value and data quality analysis.
+- Upload CSV datasets for analysis.
+- Preview and inspect uploaded datasets.
+- Examine dataset dimensions and structural information.
+- Explore column data types and descriptive statistics.
+- Identify missing values and other data quality issues.
 
 ### Data Analysis
 
-- Statistical summaries.
-- Descriptive statistical analysis.
-- Dataset-level analytical insights.
-- Data quality assessment.
+- Generate descriptive statistical summaries.
+- Examine numerical and categorical data.
+- Explore dataset characteristics and analytical insights.
+- Assess data quality through statistical measures.
 
 ### Interactive Visualizations
 
-- Interactive charts and graphical representations.
-- Visual exploration of numerical and categorical data.
-- Multiple visualization options.
-- Interactive data interpretation.
+- Generate interactive charts and graphical representations.
+- Explore numerical and categorical variables visually.
+- Identify patterns and relationships within datasets.
+- Interact with visualizations to better understand analytical results.
 
 ### Advanced Statistical Analysis
 
-- Correlation analysis.
-- Outlier detection.
-- Statistical investigation of datasets.
-- Additional analytical techniques.
+- Perform correlation analysis.
+- Detect statistical outliers.
+- Examine relationships between numerical variables.
+- Apply additional statistical techniques to investigate datasets.
 
 ### Exploratory Data Analysis
 
-- Automated exploratory analysis.
-- Dataset profiling.
-- Statistical summaries.
-- Identification of data quality issues.
-- Insights into numerical and categorical features.
+- Perform automated Exploratory Data Analysis (EDA).
+- Generate dataset profiles and statistical summaries.
+- Examine numerical and categorical features.
+- Identify missing values and potential data quality concerns.
+- Discover patterns and characteristics within datasets.
 
 ### Reports and Downloads
 
-- Generate analytical reports.
-- Review analysis results.
+- Generate analytical and data quality reports.
+- Review analysis results and summaries.
 - Download generated reports.
-- Export analytical outputs.
+- Export analytical outputs for further use.
 
 ## Tech Stack
 
 | Technology | Purpose |
 |---|---|
-| Python | Core programming language |
+| Python 3.14 | Core programming language |
 | Streamlit | Web application framework |
 | Pandas | Data manipulation and analysis |
 | NumPy | Numerical computing |
+| OpenPyXL | Excel file handling |
 | Plotly | Interactive data visualization |
+| SciPy | Scientific and statistical computing |
 | pytest | Automated testing |
 | Streamlit Community Cloud | Application deployment |
 
@@ -121,32 +123,34 @@ datavista/
 ├── app.py
 ├── learnings.ipynb
 ├── pytest.ini
+├── requirements.txt
 ├── LICENSE
-├── README.md
-└── requirements.txt
+└── README.md
 ```
 
-### Core Files
+### Core Components
 
 | File / Directory | Description |
 |---|---|
 | `app.py` | Main Streamlit application and navigation |
-| `modules/` | Modular implementation of application functionality |
+| `assets/` | Application logo and favicon |
+| `modules/` | Core application modules and functionality |
 | `modules/ingestion.py` | Dataset ingestion and handling |
-| `modules/analysis.py` | Data analysis functionality |
-| `modules/visualization.py` | Interactive visualization functionality |
+| `modules/analysis.py` | Data analysis and statistical summaries |
+| `modules/visualization.py` | Interactive data visualization |
 | `modules/advanced_analysis.py` | Advanced statistical analysis |
-| `modules/eda.py` | Exploratory Data Analysis |
-| `modules/reporting.py` | Report generation and output handling |
+| `modules/eda.py` | Automated Exploratory Data Analysis |
+| `modules/reporting.py` | Analytical report generation and exports |
 | `modules/app_info.py` | Centralized application metadata and branding |
-| `tests/` | Automated test modules |
-| `learnings.ipynb` | Technical notes and implementation learnings |
+| `tests/` | Automated test suite |
+| `learnings.ipynb` | Technical documentation and development learnings |
 | `pytest.ini` | pytest configuration |
 | `requirements.txt` | Project dependencies |
+| `LICENSE` | MIT License |
 
 ## Installation and Local Setup
 
-Follow these steps to run DATAVISTA locally.
+Follow the steps below to set up and run DATAVISTA on your local machine.
 
 ### 1. Clone the Repository
 
@@ -186,13 +190,13 @@ source datavista-env/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-### 6. Run the Application
+### 6. Launch the Application
 
 ```bash
 streamlit run app.py
 ```
 
-The application will be available locally at:
+Once started, DATAVISTA will be accessible through your browser at:
 
 ```text
 http://localhost:8501
@@ -200,27 +204,31 @@ http://localhost:8501
 
 ## Testing
 
-DATAVISTA uses **pytest** for automated testing and verification of its application modules.
+DATAVISTA uses **pytest** to automate testing and verify the functionality of its individual application modules.
 
-The test suite is organized into individual test files corresponding to the application's modular architecture.
+The test suite follows the project's modular architecture, with dedicated test files for the corresponding components.
 
 ### Run the Complete Test Suite
+
+Execute all available tests from the project root:
 
 ```bash
 pytest -v
 ```
 
-### Run Tests for a Specific Module
+### Run Module-Specific Tests
+
+To execute tests for an individual module:
 
 ```bash
 pytest tests/test_ingestion.py -v
 ```
 
-Replace the filename with the relevant test module to execute other module-specific tests.
+Replace `test_ingestion.py` with the corresponding test filename to test another module.
 
 ### Test Configuration
 
-The project uses `pytest.ini` to configure test discovery and execution.
+The project uses `pytest.ini` to centralize test discovery and execution settings.
 
 ```ini
 [pytest]
@@ -231,13 +239,15 @@ pythonpath = .
 
 ## Learning and Documentation
 
-The project includes `learnings.ipynb`, a Jupyter Notebook maintained alongside development.
+DATAVISTA includes a dedicated Jupyter Notebook, `learnings.ipynb`, maintained throughout the development process.
 
-It documents technical concepts, implementation decisions, examples, and lessons learned throughout the development process, including automated testing with pytest.
+It serves as a technical learning journal, documenting concepts, implementation approaches, practical examples, and lessons learned while building the application.
+
+The notebook also includes documentation of automated testing with pytest, connecting the project's implementation with the testing concepts applied during development.
 
 ## Deployment
 
-DATAVISTA is deployed using **Streamlit Community Cloud**.
+DATAVISTA is deployed using **Streamlit Community Cloud**, making the application accessible through a public web interface without requiring users to install it locally.
 
 **[Visit the Live Application](https://datavista-app.streamlit.app/)**
 
@@ -250,17 +260,20 @@ DATAVISTA is deployed using **Streamlit Community Cloud**.
 | Branch | `main` |
 | Application Directory | `da/datavista` |
 | Entry Point | `app.py` |
+| Python Version | 3.14 |
 
-Streamlit Community Cloud supports automatic application redeployment when changes are pushed to the connected GitHub repository.
+Streamlit Community Cloud is connected to the GitHub repository and supports automatic redeployment when updated changes are pushed to the configured branch.
 
 ## Future Improvements
 
-- Additional data processing and cleaning capabilities.
-- Expanded statistical analysis techniques.
+Potential enhancements for future versions of DATAVISTA include:
+
+- Expanded dataset processing and data cleaning capabilities.
+- Additional statistical analysis techniques.
 - More interactive visualization options.
 - Enhanced reporting and export formats.
-- Additional dataset profiling capabilities.
-- Further improvements to analytical workflows.
+- Advanced dataset profiling and analytical insights.
+- Further improvements to the overall analytical workflow.
 
 ## Author
 
@@ -273,7 +286,7 @@ AI & Machine Learning Graduate | Data Science & Applied AI
 
 ## License
 
-This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for the complete license terms.
 
 ---
 
